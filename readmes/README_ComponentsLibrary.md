@@ -24,7 +24,51 @@ When you work with other project team or outside collaborators, you can receive 
 ICollabLibrary collabInstance = componentsLibrary.GetComponent<ICollabLibrary>("CollabLibraryComponent", new object[] { param1, param2 });
 ```
 
-## Tips
+### Configuration
+
+`Components Library` finds component assembly file and its configurations from the configuration file specified in `App.json` at the root of the application.
+
+Example `App.json` configuration:
+
+```json
+{
+    "App": {
+        "AssemblyPath": "Path/To/Your/Assembly/Directory",
+        "ComponentsList": "Path/To/Your/Components/List.json"
+    }
+}
+```
+
+You need to configure components in the configuration file specified in `App.json` file (in this case, `Path/To/Your/Components/List.json`).
+
+Example `Components List.json` configuration:
+
+```json
+{
+    "Components": [
+        {
+            "Name": "ComponentName",
+            "Assembly": "Path/To/Your/Assembly/ComponentAssembly.dll",
+            "Context": "Path/To/Your/Context/Directory"
+        },
+        {
+            "Name": "AnotherComponentName",
+            "Assembly": "Path/To/Your/Assembly/AnotherComponentAssembly.dll",
+            "Context": "Path/To/Your/Context/Directory"
+        }
+    ]
+}
+```
+
+### Initialization
+
+You can initialize the components specified in `Path/To/Your/Components/List.json` using the Components Library.
+
+```csharp
+IComponentName component = App.Core.Component.ComponentLibrary.GetComponent<IComponentName>("ComponentName", new object[] { param1, param2 });
+```
+
+# Tips
 
 ### Project File
 
@@ -55,11 +99,14 @@ To copy all component assemblies from the `Assembly` directory to the output dir
 ```xml
 <!-- Copy component assemblies to output directory -->
 <Target Name="CopyComponentAssemblies" AfterTargets="Build">
+    <ItemGroup>
+        <AssemblyPath Include="../Assembly/AppData/bin/*.dll" />
+    </ItemGroup>
     <Copy
-        SourceFiles="../Assembly/AppData/bin/*.dll"
+        SourceFiles="@(AssemblyPath)"
         DestinationFolder="$(OutputPath)/AppData/bin"
         SkipUnchangedFiles="true"
-        Condition="Exists('../Assembly/AppData/bin')"
+        Condition="@(AssemblyPath) != ''"
     />
 </Target>
 ```
