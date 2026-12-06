@@ -9,10 +9,10 @@
 
   <Target Name="CopyAppCoreToAssemblyAppDataBin" AfterTargets="Build">
     <Copy
-      SourceFiles="$(TargetDir)App.Core.dll"
+      SourceFiles="$(TargetDir)Ryuji.App.Core.dll"
       DestinationFolder="../Assembly/AppData/bin"
       SkipUnchangedFiles="true"
-      Condition="Exists('$(TargetDir)App.Core.dll')" />
+      Condition="Exists('$(TargetDir)Ryuji.App.Core.dll')" />
   </Target>
 
 </Project>
