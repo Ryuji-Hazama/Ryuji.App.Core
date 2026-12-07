@@ -7,6 +7,16 @@
     <Version>0.2.3</Version>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
   <Target Name="CopyAppCoreToAssemblyAppDataBin" AfterTargets="Build">
     <Copy
       SourceFiles="$(TargetDir)Ryuji.App.Core.dll"
