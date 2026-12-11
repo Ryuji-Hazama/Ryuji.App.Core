@@ -1,6 +1,6 @@
 # Logger
 
-The logger provides simple logging capabilities for the application core. It supports different log levels and can be easily integrated with external components.
+&nbsp;&nbsp;&nbsp;&nbsp;The logger provides simple logging capabilities for the application core. It supports different log levels and can be easily integrated with external components.
 
 ## Log Levels
 
@@ -13,14 +13,14 @@ The logger provides simple logging capabilities for the application core. It sup
 
 ## Logger Usage
 
-To use the logger, you need to import LoggerFactory namespace first:
+&nbsp;&nbsp;&nbsp;&nbsp;To use the logger, you need to import LoggerFactory namespace first:
 
 ```csharp
-using App.Core.LoggerFactory;
-using System.Reflection;
+using Ryuji.App.Core.LoggerFactory;
+using System.Reflection;    // Optional, for getting the current method's declaring type
 ```
 
-then
+&nbsp;&nbsp;&nbsp;&nbsp;then
 
 ```csharp
 ILogger logger = Logger.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.ToString() ?? typeof(Program).ToString());
@@ -28,9 +28,75 @@ ILogger logger = Logger.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.To
 logger.Info("Logger initialized successfully.");
 ```
 
+### Class Initialization
+
+&nbsp;&nbsp;&nbsp;&nbsp;You can initialize the logger in your class constructor or at the point where you need to log messages.
+
+```csharp
+class Logger(
+    string source
+)
+```
+
+|Parameter|Type|Default|Description|
+|---|---|---|---|
+|`source`|`string`|N/A|The source or context for the logger, typically the class or method name where the logger is used.|
+
+### Log a Message
+
+&nbsp;&nbsp;&nbsp;&nbsp;Once you have initialized the logger, you can use it to log messages at different levels.
+
+```csharp
+void Trace(object message, [CallerLineNumber] int line = 0);
+void Debug(object message, [CallerLineNumber] int line = 0);
+void Info(object message, [CallerLineNumber] int line = 0);
+void Warn(object message, [CallerLineNumber] int line = 0);
+void Error(object message, [CallerLineNumber] int line = 0);
+void Fatal(object message, [CallerLineNumber] int line = 0);
+```
+
+|Parameter|Type|Default|Description|
+|---|---|---|---|
+|`message`|`object`|N/A|The message to log.|
+|`line`|`int`|`0`|The line number where the log method was called. Automatically populated by the `[CallerLineNumber]` attribute.|
+
+### Log with an Exception
+
+&nbsp;&nbsp;&nbsp;&nbsp;You can also log messages along with an exception to capture more context about an error.
+
+```csharp
+void Trace(object message, Exception ex, [CallerLineNumber] int line = 0);
+void Debug(object message, Exception ex, [CallerLineNumber] int line = 0);
+void Info(object message, Exception ex, [CallerLineNumber] int line = 0);
+void Warn(object message, Exception ex, [CallerLineNumber] int line = 0);
+void Error(object message, Exception ex, [CallerLineNumber] int line = 0);
+void Fatal(object message, Exception ex, [CallerLineNumber] int line = 0);
+```
+
+|Parameter|Type|Default|Description|
+|---|---|---|---|
+|`message`|`object`|N/A|The message to log.|
+|`ex`|`Exception`|N/A|The exception associated with the log message.|
+|`line`|`int`|`0`|The line number where the log method was called. Automatically populated by the `[CallerLineNumber]` attribute.|
+
+&nbsp;&nbsp;&nbsp;&nbsp;example:
+
+```csharp
+try
+{
+    // Some code that may throw an exception
+}
+catch (Exception ex)
+{
+    logger.Error("An error occurred while processing the request.", ex);
+}
+```
+
+- The method will output the log message, exception message, and the stack trace of the exception.
+
 ## Logger Configuration
 
-If you want to use configuration file for logger, you also need to configure `App.json` for `App.Core` library.
+&nbsp;&nbsp;&nbsp;&nbsp;If you want to use configuration file for logger, you also need to configure `App.json` for `App.Core` library.
 
 Example `App.json` :
 
@@ -42,7 +108,7 @@ Example `App.json` :
 }
 ```
 
-Then create the log configuration file at the specified path with the necessary settings for the logger.
+&nbsp;&nbsp;&nbsp;&nbsp;Then create the log configuration file at the specified path with the necessary settings for the logger.
 
 ```json
 {

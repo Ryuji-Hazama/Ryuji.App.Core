@@ -83,11 +83,11 @@ IComponentName component = App.Core.Component.ComponentLibrary.GetComponent<ICom
 
 &nbsp;&nbsp;&nbsp;&nbsp;You can automate copying the necessary component assemblies to the output directory by configuring your project file. This ensures that all required components are available at runtime without manual intervention.
 
-In this README, we will use `Assembly` directory for gather all component assemblies that need to be copied to the output directory, and read them from `<ApplicationRoot>/AppData/bin` at runtime.
+&nbsp;&nbsp;&nbsp;&nbsp;In this README, we will use `Assembly` directory for gather all component assemblies that need to be copied to the output directory, and read them from `<ApplicationRoot>/AppData/bin` at runtime.
 
 #### Collaborator Project File Configuration
 
-To copy the built component assembly to the output directory after buildding, you can add the following configuration to your project file (`.csproj`):
+&nbsp;&nbsp;&nbsp;&nbsp;To copy the built component assembly to the output directory after buildding, you can add the following configuration to your project file (`.csproj`):
 
 ```xml
 <!-- Copy built DLL to Assembly directory -->
@@ -103,7 +103,7 @@ To copy the built component assembly to the output directory after buildding, yo
 
 #### Main Project File Configuration
 
-To copy all component assemblies from the `Assembly` directory to the output directory after building, you can add the following configuration to your main project file (`.csproj`):
+&nbsp;&nbsp;&nbsp;&nbsp;To copy all component assemblies from the `Assembly` directory to the output directory after building, you can add the following configuration to your main project file (`.csproj`):
 
 ```xml
 <!-- Copy component assemblies to output directory -->
