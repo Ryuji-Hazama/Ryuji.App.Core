@@ -1,13 +1,14 @@
-using App.Core.Consts;
+using Ryuji.App.Core.Consts;
+using Ryuji.App.Core.Containers;
 using System.Diagnostics;
 
-namespace App.Core.LoggerFactory;
+namespace Ryuji.App.Core.LoggerFactory;
 
 #region LoggerMessageManager
 
 public partial class Logger : ILoggerMessageManager
 {
-    private string FormatLogMessage(Containers.OutputConfig output_config, LogLevel level, StackFrame? caller_frame, int caller_line_number, object message)
+    private string FormatLogMessage(OutputConfig output_config, LogLevel level, StackFrame? caller_frame, int caller_line_number, object message)
     {
         string formatted_message = output_config.Format;
         string color_code = string.Empty;

@@ -1,4 +1,4 @@
-namespace App.Core.Consts;
+namespace Ryuji.App.Core.Consts;
 
 public static class LoggerFactoryConsts
 {

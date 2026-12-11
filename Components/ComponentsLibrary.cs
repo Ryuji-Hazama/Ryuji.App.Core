@@ -1,9 +1,9 @@
-using App.Core.Containers;
+using Ryuji.App.Core.Containers;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
 
-namespace App.Core.Components;
+namespace Ryuji.App.Core.Components;
 
 #region ComponentsLibrary Class
 
@@ -177,6 +177,7 @@ public class ComponentsLibrary : IComponentsLibrary
 /// </summary>
 public interface IComponentsLibrary
 {
+    object Invoke(string component_name, string method_name, object[]? parameters = null);
     T GetComponent<T>(string component_name, object[]? parameters = null);
 }
 

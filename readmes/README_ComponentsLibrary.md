@@ -1,32 +1,41 @@
 # Components Library
 
-The Components Library provides a way to manage and access components within the application. It allows you to retrieve components by name and optionally pass parameters to their constructors. The library ensures that existing components are reused when possible, avoiding unnecessary instantiations.
+&nbsp;&nbsp;&nbsp;&nbsp;The Components Library provides a way to manage and access components within the application. It allows you to retrieve components by name and optionally pass parameters to their constructors. The library ensures that existing components are reused when possible, avoiding unnecessary instantiations.
 
 ## Usage
 
 To get a component from the library, use the `GetComponent` method:
 
 ```csharp
-MyComponentType myComponent = componentsLibrary.GetComponent<MyComponentType>("ComponentName", new object[] { param1, param2 });
+T GetComponent<T>(
+    string component_name,
+    object[]? parameters
+)
 ```
 
-- `MyComponentType`: The type of the component you want to retrieve.
-- `"ComponentName"`: The name of the component as defined in the components JSON.
-- `new object[] { param1, param2 }`: Optional parameters to pass to the component's constructor.
+|Parameter|Type|Default|Description|
+|---|---|---|---|
+|`component_name`|`string`|N/A|The name of the component to retrieve.|
+|`parameters`|`object[]?`|`null`|Optional parameters to pass to the component's constructor.|
 
-The library will first check if an existing component with the same name and parameters exists. If found, it will return the existing instance. Otherwise, it will create a new instance and add it to the list of existing components.
+- The library will first check if an existing component with the same name and parameters exists.
+  - If found, it will return the existing instance.
+  - Otherwise, it will create a new instance and add it to the list of existing components.
 
 ### Use Instances
 
-When you work with other project team or outside collaborators, you can receive and use only its instances through the Components Library. This ensures that the components are properly managed and reused, avoiding unnecessary instantiations and maintaining consistency across the application.
+&nbsp;&nbsp;&nbsp;&nbsp;When you work with other project team or outside collaborators, you can receive and use only its instances through the Components Library. This ensures that the components are properly managed and reused, avoiding unnecessary instantiations and maintaining consistency across the application.
 
 ```csharp
-ICollabLibrary collabInstance = componentsLibrary.GetComponent<ICollabLibrary>("CollabLibraryComponent", new object[] { param1, param2 });
+using Ryuji.App.Core.Component;
+
+IComponentsLibrary library = new ComponentsLibrary();
+ICollabLibrary collab_instance = library.GetComponent<ICollabLibrary>("CollabLibraryComponent", new object[] { param1, param2 });
 ```
 
 ### Configuration
 
-`Components Library` finds component assembly file and its configurations from the configuration file specified in `App.json` at the root of the application.
+&nbsp;&nbsp;&nbsp;&nbsp;`Components Library` finds component assembly file and its configurations from the configuration file specified in `App.json` at the root of the application.
 
 Example `App.json` configuration:
 
@@ -39,7 +48,7 @@ Example `App.json` configuration:
 }
 ```
 
-You need to configure components in the configuration file specified in `App.json` file (in this case, `Path/To/Your/Components/List.json`).
+&nbsp;&nbsp;&nbsp;&nbsp;You need to configure components in the configuration file specified in `App.json` file (in this case, `Path/To/Your/Components/List.json`).
 
 Example `Components List.json` configuration:
 
@@ -68,11 +77,11 @@ You can initialize the components specified in `Path/To/Your/Components/List.jso
 IComponentName component = App.Core.Component.ComponentLibrary.GetComponent<IComponentName>("ComponentName", new object[] { param1, param2 });
 ```
 
-# Tips
+## Tips
 
 ### Project File
 
-You can automate copying the necessary component assemblies to the output directory by configuring your project file. This ensures that all required components are available at runtime without manual intervention.
+&nbsp;&nbsp;&nbsp;&nbsp;You can automate copying the necessary component assemblies to the output directory by configuring your project file. This ensures that all required components are available at runtime without manual intervention.
 
 In this README, we will use `Assembly` directory for gather all component assemblies that need to be copied to the output directory, and read them from `<ApplicationRoot>/AppData/bin` at runtime.
 

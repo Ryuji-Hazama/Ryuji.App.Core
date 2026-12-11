@@ -1,4 +1,4 @@
-namespace App.Core.Containers;
+namespace Ryuji.App.Core.Containers;
 
 public class ComponentsJson
 {

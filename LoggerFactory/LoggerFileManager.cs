@@ -1,7 +1,7 @@
-using App.Core.Containers;
+using Ryuji.App.Core.Containers;
 using System.Diagnostics;
 
-namespace App.Core.LoggerFactory;
+namespace Ryuji.App.Core.LoggerFactory;
 
 #region LoggerFileManager
 

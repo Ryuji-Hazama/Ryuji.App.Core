@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace App.Core.LoggerFactory;
+namespace Ryuji.App.Core.LoggerFactory;
 
 #region LogLevel Enum
 
