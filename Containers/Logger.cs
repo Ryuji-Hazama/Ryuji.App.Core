@@ -1,7 +1,7 @@
-using App.Core.Consts;
-using App.Core.LoggerFactory;
+using Ryuji.App.Core.Consts;
+using Ryuji.App.Core.LoggerFactory;
 
-namespace App.Core.Containers;
+namespace Ryuji.App.Core.Containers;
 
 public class ConfigurationFile
 {

@@ -1,7 +1,8 @@
-using App.Core.Consts;
-using App.Core.Containers;
+using Ryuji.App.Core.Consts;
+using Ryuji.App.Core.Containers;
+using Ryuji.App.Core.Json;
 
-namespace App.Core.LoggerFactory;
+namespace Ryuji.App.Core.LoggerFactory;
 
 #region Enums
 
@@ -29,7 +30,7 @@ public class LoggerConfig : ILoggerConfig
     public OutputConfig ConsoleOutput { get; set; } = new OutputConfig();
     public List<OutputConfig> FileOutputs { get; set; } = new List<OutputConfig>();
     private readonly List<NameSpace> _nameSpaces = new List<NameSpace>();
-    private Json.JsonHelper Json_Helper;
+    private JsonHelper Json_Helper;
 
     #endregion Class Members
 
@@ -39,7 +40,7 @@ public class LoggerConfig : ILoggerConfig
     {
         LoadLoggerConfig();
         if (Json_Helper is null)
-            Json_Helper = new Json.JsonHelper();
+            Json_Helper = new JsonHelper();
     }
 
     #endregion Constructor
@@ -53,7 +54,7 @@ public class LoggerConfig : ILoggerConfig
             if (string.IsNullOrWhiteSpace(log_config_json) || !File.Exists(log_config_json))
                 throw new InvalidOperationException($"Logger configuration file not found: {log_config_json}");
 
-            Json_Helper = new Json.JsonHelper(log_config_json);
+            Json_Helper = new JsonHelper(log_config_json);
             var logger_config = Json_Helper.DeserializeJsonContent<ConfigurationFile>();
 
             if (logger_config is null)

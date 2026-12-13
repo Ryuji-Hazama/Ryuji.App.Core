@@ -1,11 +1,11 @@
-using App.Core.Containers;
+using Ryuji.App.Core.Containers;
 using System.Text.Json;
 
 /*
  * App core configuration classes
  */
 
-namespace App.Core.App
+namespace Ryuji.App.Core.App
 {
     public static class ConfigManager
     {

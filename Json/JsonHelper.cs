@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Encodings.Web;
 
-namespace App.Core.Json;
+namespace Ryuji.App.Core.Json;
 
 #region JsonHelper Class
 
