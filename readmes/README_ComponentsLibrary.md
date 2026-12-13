@@ -2,6 +2,16 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;The Components Library provides a way to manage and access components within the application. It allows you to retrieve components by name and optionally pass parameters to their constructors. The library ensures that existing components are reused when possible, avoiding unnecessary instantiations.
 
+- [Components Library](#components-library)
+  - [Usage](#usage)
+    - [Use Instances](#use-instances)
+    - [Configuration](#configuration)
+    - [Initialization](#initialization)
+  - [Tips](#tips)
+    - [Project File](#project-file)
+      - [Collaborator Project File Configuration](#collaborator-project-file-configuration)
+      - [Main Project File Configuration](#main-project-file-configuration)
+
 ## Usage
 
 To get a component from the library, use the `GetComponent` method:

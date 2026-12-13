@@ -2,6 +2,14 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;The logger provides simple logging capabilities for the application core. It supports different log levels and can be easily integrated with external components.
 
+- [Logger](#logger)
+  - [Log Levels](#log-levels)
+  - [Logger Usage](#logger-usage)
+    - [Logger Initialization](#logger-initialization)
+    - [Log a Message](#log-a-message)
+    - [Log with an Exception](#log-with-an-exception)
+  - [Logger Configuration](#logger-configuration)
+
 ## Log Levels
 
 - **Trace**: Detailed information, typically of interest only when diagnosing problems.
@@ -28,12 +36,14 @@ ILogger logger = Logger.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.To
 logger.Info("Logger initialized successfully.");
 ```
 
-### Class Initialization
+- Use `GetLogger()` method instead of directly instantiating the `Logger` class for better management and consistency.
+
+### Logger Initialization
 
 &nbsp;&nbsp;&nbsp;&nbsp;You can initialize the logger in your class constructor or at the point where you need to log messages.
 
 ```csharp
-class Logger(
+ILogger GetLogger(
     string source
 )
 ```
@@ -82,6 +92,8 @@ void Fatal(object message, Exception ex, [CallerLineNumber] int line = 0);
 &nbsp;&nbsp;&nbsp;&nbsp;example:
 
 ```csharp
+ILogger logger = GetLogger("MyClass");
+
 try
 {
     // Some code that may throw an exception
