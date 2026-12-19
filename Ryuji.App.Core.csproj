@@ -4,6 +4,11 @@
     <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Description>Core functionalities for applications, including logging, component management, and data handling.</Description>
+    <PackageTags>core;logger;dll;components;data;json;</PackageTags>
+    <Authors>Ryuji Hazama</Authors>
+    <Product>Ryuji.App.Core</Product>
+    <Copyright>Copyright © 2026 Ryuji Hazama</Copyright>
     <Version>0.2.4</Version>
   </PropertyGroup>
 
