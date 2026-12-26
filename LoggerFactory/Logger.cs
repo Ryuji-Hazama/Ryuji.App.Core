@@ -207,6 +207,7 @@ public partial class Logger : ILogger
 /// </summary>
 public interface ILogger
 {
+    ILoggerConfig Config { get; set; }
     void Trace(object message, [CallerLineNumber] int line = 0);
     void Trace(object message, Exception ex, [CallerLineNumber] int line = 0);
     void Debug(object message, [CallerLineNumber] int line = 0);

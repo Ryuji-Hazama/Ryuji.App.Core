@@ -47,7 +47,7 @@ public class ConfigurationFile
 
 public class OutputConfig
 {
-    public bool IsConsole { get; set; } = false;
+    public bool IsConsole { get; set; } = true;
     public bool ColorHighlight { get; set; } = true;
     public string LogFileName { get; set; } = string.Empty;
     public string LogFilePath { get; set; } = string.Empty;
