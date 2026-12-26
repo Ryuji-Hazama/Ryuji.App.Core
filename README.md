@@ -11,6 +11,7 @@ This project contains logger and external component integrations for the applica
   - [Features](#features)
   - [Overview](#overview)
     - [Dynamic Component Loader](#dynamic-component-loader)
+    - [Csv Handler](#csv-handler)
     - [JSON Helper](#json-helper)
     - [Simple Logger](#simple-logger)
   - [Import the Library](#import-the-library)
@@ -20,6 +21,7 @@ This project contains logger and external component integrations for the applica
 ## Features
 
 - [Dynamic component loader](https://github.com/Ryuji-Hazama/Ryuji.App.Core/blob/master/docs/README_ComponentsLibrary.md)
+- [Csv Handler](https://github.com/Ryuji-Hazama/Ryuji.App.Core/blob/master/docs/README_CsvHandler.md)
 - [Json Helper](https://github.com/Ryuji-Hazama/Ryuji.App.Core/blob/master/docs/README_JsonHelper.md)
 - [Simple logger](https://github.com/Ryuji-Hazama/Ryuji.App.Core/blob/master/docs/README_Logger.md)
 
@@ -33,6 +35,13 @@ The dynamic component loader allows you to load and manage components at runtime
 
 - You can dynamically load components at runtime.
 - This allows for modular design and easier maintenance of your application.
+
+### Csv Handler
+
+The CSV handler provides utilities for reading and writing CSV files, making it easier to work with tabular data.
+
+- Simplifies CSV file operations.
+- Provides helper methods for common CSV tasks.
 
 ### JSON Helper
 

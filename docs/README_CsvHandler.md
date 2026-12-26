@@ -13,10 +13,6 @@ BTW, I don't care if you are bored or not about this README file :zany_face:
   - [:memo: Overview](#memo-overview)
     - [:sparkles: Core Features](#sparkles-core-features)
     - [:page\_facing\_up: Supported Formats](#page_facing_up-supported-formats)
-  - [:package: Importing the Library to Your Project](#package-importing-the-library-to-your-project)
-    - [From NuGet](#from-nuget)
-    - [From Source](#from-source)
-    - [From DLL](#from-dll)
   - [:gear: Usage](#gear-usage)
     - [Adding the using Directive](#adding-the-using-directive)
     - [:open\_file\_folder: Initialization](#open_file_folder-initialization)
@@ -24,15 +20,10 @@ BTW, I don't care if you are bored or not about this README file :zany_face:
     - [:card\_index\_dividers: Reading Data as a Dictionary](#card_index_dividers-reading-data-as-a-dictionary)
     - [:inbox\_tray: Writing CSV Files](#inbox_tray-writing-csv-files)
   - [:warning: Exceptions](#warning-exceptions)
-  - [:package: Build a DLL](#package-build-a-dll)
-    - [:computer: Using Command Line (dotnet CLI)](#computer-using-command-line-dotnet-cli)
-    - [:hammer\_and\_wrench: Using Visual Studio](#hammer_and_wrench-using-visual-studio)
-  - [:bulb: Contributing](#bulb-contributing)
-  - [:email: Issues](#email-issues)
 
 ## :memo: Overview
 
-The `CSV Handler` is a `C#` library designed to facilitate reading from and writing to CSV (Comma-Separated Values) files. It provides a simple and efficient way to handle CSV data, allowing developers to easily manipulate and process tabular data in their applications.
+The `CsvHandler` class is a class designed to facilitate reading from and writing to CSV (Comma-Separated Values) files. It provides a simple and efficient way to handle CSV data, allowing developers to easily manipulate and process tabular data in their applications.
 
 ### :sparkles: Core Features
 
@@ -46,73 +37,6 @@ The `CSV Handler` is a `C#` library designed to facilitate reading from and writ
   - Or you can specify a custom delimiter.
 - **New Lines**: CRLF (`\r\n`), CR (`\r`), and LF (`\n`).
 
-## :package: Importing the Library to Your Project
-
-To use the `CSV Handler` library in your `C#` project, follow these steps:
-
-### From NuGet
-
-Install the `Ryuji.CsvHandler` package from NuGet using the following command:
-
-```bash
-dotnet add package Ryuji.CsvHandler
-```
-
-or manually add the following to your `.csproj` file:
-
-```xml
-<ItemGroup>
-    <PackageReference Include="Ryuji.CsvHandler" Version="0.1.1" />
-    <!-- Replace 0.1.1 with the version you want to install. -->
-    <!-- Or Version="*" to always use the latest version. -->
-</ItemGroup>
-```
-
-Or if you are using Visual Studio, open the NuGet Package Manager and search for `Ryuji.CsvHandler`.
-
-### From Source
-
-1. **Clone the Repository**: Clone the repository using the following command:
-
-   ```bash
-   git clone https://github.com/Ryuji-Hazama/CsvHandler.git
-   ```
-
-2. **Add Project Reference**: Add a reference to `Ryuji.CsvHandler.csproj` in your local `C#` project.
-
-   ```bash
-   dotnet add reference path/to/Ryuji.CsvHandler/Ryuji.CsvHandler.csproj
-   ```
-
-   or manually add the following to your `.csproj` file:
-
-   ```xml
-   <ItemGroup>
-       <ProjectReference Include="path\to\Ryuji.CsvHandler\Ryuji.CsvHandler.csproj" />
-   </ItemGroup>
-   ```
-
-### From DLL
-
-1. **Download the Library**: Ensure you have the `CSV Handler` library files or the compiled DLL available.
-2. **Add Reference**: In your local `C#` project, add a reference to the `CSV Handler` library.
-    - If you are using Visual Studio:
-        - Right-click on your project in the Solution Explorer.
-        - Select "Add" > "Reference..."
-        - Browse to the location of the `CSV Handler` DLL and add it.
-        - Or add project reference if you have the source code in your solution.
-    - If you are using a different IDE (e.g., Code, Rider, etc.):
-        - Edit your project file (e.g., `.csproj`) to include a reference to the `CSV Handler` library.
-        - Example for `.csproj`:
-
-          ```xml
-          <ItemGroup>
-              <Reference Include="CsvHandler">
-                  <HintPath>path\to\CsvHandler.dll</HintPath>
-              </Reference>
-          </ItemGroup>
-          ```
-
 ## :gear: Usage
 
 ### Adding the using Directive
@@ -120,7 +44,7 @@ Or if you are using Visual Studio, open the NuGet Package Manager and search for
 Add the following `using` directive to your C# code files:
 
 ```csharp
-using Ryuji.CsvHandler;
+using Ryuji.App.Core.Csv
 ```
 
 ### :open_file_folder: Initialization
@@ -173,16 +97,22 @@ List<List<string>> Read(
 example:
 
 ```csharp
-using Ryuji.CsvHandler;
+using Ryuji.App.Core.Csv
 
 class Program
 {
     static void Main()
     {
         var csvReader = new CsvHandler("path/to/your/file.csv");
-        var data = csvReader.Read();
+        List<List<string>> data = csvReader.Read();
 
-        // Process the data as needed
+        foreach (var row in data)
+        {
+            foreach (var value in row)
+            {
+                // Process the data value
+            }
+        }
     }
 }
 ```
@@ -218,14 +148,14 @@ List<Dictionary<string, string>> ReadAsDictionaryList()
 example:
 
 ```csharp
-using Ryuji.CsvHandler;
+using Ryuji.App.Core.Csv
 
 class Program
 {
     static void Main()
     {
         var csvReader = new CsvHandler("path/to/your/file.csv");
-        var data = csvReader.ReadAsDictionaryList();
+        List<Dictionary<string, string>> data = csvReader.ReadAsDictionaryList();
 
         // Process the data as needed
     }
@@ -291,7 +221,7 @@ void Write(
 example:
 
 ```csharp
-using Ryuji.CsvHandler;
+using Ryuji.App.Core.Csv
 
 class Program
 {
@@ -317,46 +247,3 @@ class Program
 |`HandlerExceptions`|Base exception class for all exceptions related to the `Ryuji.CsvHandler` library.|
 |`HandlerExceptions.InvalidCSVException`|Thrown when the CSV file is invalid or cannot be processed by the `Ryuji.CsvHandler` library.|
 |`HandlerExceptions.InvalidArgumentException`|Thrown when an invalid argument is passed to a method in the `Ryuji.CsvHandler` library.|
-
-## :package: Build a DLL
-
-To build a DLL from the `Ryuji.CsvHandler` library source code, follow these steps:
-
-### :computer: Using Command Line (dotnet CLI)
-
-1. **Open Command Prompt or Terminal**: Navigate to the root directory of the `Ryuji.CsvHandler` project.
-2. **Set the Target Framework**: Ensure that the project file (`.csproj`) specifies the desired target framework (e.g., `<TargetFramework>net8.0</TargetFramework>`).
-3. **Run the Build Command**:
-
-    ```bash
-    dotnet build
-    ```
-
-### :hammer_and_wrench: Using Visual Studio
-
-1. **Open the Project**: Open the `Ryuji.CsvHandler` project in Visual Studio.
-2. **Set the Build Configuration**:
-   - Set the build configuration to `Release` for a production-ready DLL.
-   - Set the target framework to the desired version of .NET (e.g., `.NET 8.0`, `.NET 10.0`, etc.).
-3. **Build the Project**:
-   - Go to the `Build` menu and select `Build Solution` (or press `Ctrl+Shift+B`).
-   - Visual Studio will compile the project and generate the DLL file. (Usually located in the `bin\Release\netX.X` directory, where `X.X` is the target framework version.)
-
-## :bulb: Contributing
-
-Contributions are welcome! If you have suggestions for improvements or new features, please feel free to submit a pull request or open an issue on the Git repository.
-
-## :email: Issues
-
-If you encounter any issues or have suggestions for improvements, please open an issue on the Git repository: [https://github.com/Ryuji-Hazama/CsvHandler/issues](https://github.com/Ryuji-Hazama/CsvHandler/issues).
-
-*Thank you for using the `CSV Handler` library!* :wave:  
-*Happy coding!* :computer:
-
----
-
-<!-- TASKPLANNER:ATTRIBUTION:START -->
-This project uses [TaskPlanner](https://github.com/smekai/taskplanner) for task planning.
-<!-- TASKPLANNER:ATTRIBUTION:END -->
-
-Check [develop](https://github.com/Ryuji-Hazama/Ryuji.CsvHandler/tree/develop) branch for the latest task planning updates.

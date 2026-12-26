@@ -9,7 +9,7 @@
     <Authors>Ryuji Hazama</Authors>
     <Product>Ryuji.App.Core</Product>
     <Copyright>Copyright © 2026 Ryuji Hazama</Copyright>
-    <Version>0.2.4</Version>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -20,10 +20,12 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
-    <None Include="readmes\**\*" Pack="true" PackagePath="readmes\" />
+    <None Include="docs\**\*" Pack="true" PackagePath="docs\" />
     <None Include="LICENSE" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!-- Remove comment out if you use the Component Management feature -->
+  <!-- ->
   <Target Name="CopyAppCoreToAssemblyAppDataBin" AfterTargets="Build">
     <Copy
       SourceFiles="$(TargetDir)Ryuji.App.Core.dll"
@@ -31,5 +33,6 @@
       SkipUnchangedFiles="true"
       Condition="Exists('$(TargetDir)Ryuji.App.Core.dll')" />
   </Target>
+  <!- -->
 
 </Project>
