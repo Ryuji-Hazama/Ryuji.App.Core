@@ -72,9 +72,8 @@ Or edit your `.csproj` file to include the package reference:
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="Ryuji.App.Core" Version="0.2.4" />
-    <!-- Change the version number to your desired version -->
-    <!-- Or "*" to always use the latest version -->
+    <PackageReference Include="Ryuji.App.Core" Version="*" />
+    <!-- Change the version number to your desired version if you want to use a specific version -->
 </ItemGroup>
 ```
 
