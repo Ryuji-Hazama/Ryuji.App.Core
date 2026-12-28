@@ -1,3 +1,4 @@
+using Ryuji.App.Core.Exceptions;
 using System.Text.Json;
 using System.Text.Encodings.Web;
 
@@ -129,6 +130,11 @@ public class JsonHelper : IJsonHelper
     /// <exception cref="ArgumentException"></exception>
     public object? UnwrapJsonValue(object? value)
     {
+        if (value?.GetType() == typeof(Dictionary<string, object?>))
+            return UnwrapJsonObject(value);
+        else if (value?.GetType() == typeof(List<object?>))
+            return UnwrapJsonArray(value);
+
         if (value is not JsonElement element)
             return value;
 
@@ -140,8 +146,68 @@ public class JsonHelper : IJsonHelper
             JsonValueKind.True => true,
             JsonValueKind.False => false,
             JsonValueKind.Null => null,
-            _ => throw new ArgumentException($"Unsupported JSON value: {element.ValueKind}")
+            JsonValueKind.Object => UnwrapJsonObject(element),
+            JsonValueKind.Array => UnwrapJsonArray(element),
+            _ => throw new UnknownElementTypeException(element.ValueKind.ToString())
         };
+    }
+
+    /// <summary>
+    /// Unwraps a JSON object, converting its properties to a dictionary of native C# types.
+    /// </summary>
+    /// <param name="value">The JSON object to unwrap.</param>
+    /// <returns>A dictionary representing the unwrapped JSON object, or null if the value is not a JSON object.</returns>
+    /// <exception cref="UnknownElementTypeException">Thrown when an unsupported JSON element type is encountered.</exception>
+    private Dictionary<string, object?> UnwrapJsonObject(object? value)
+    {
+        Dictionary<string, object?> result = new Dictionary<string, object?>();
+
+        // If the value is already a dictionary, unwrap its values directly.
+        if (value?.GetType() == typeof(Dictionary<string, object?>))
+        {
+            foreach (var kvp in (Dictionary<string, object?>)value)
+                result[kvp.Key] = UnwrapJsonValue(kvp.Value);
+            return result;
+        }
+
+        if (value is not JsonElement element)
+            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonElement.Object expected.");
+        else if (element.ValueKind != JsonValueKind.Object)
+            throw new UnknownElementTypeException($"{element.ValueKind} / JsonElement.Object expected.");
+
+        foreach (JsonProperty property in element.EnumerateObject())
+            result[property.Name] = UnwrapJsonValue(property.Value);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Unwraps a JSON array, converting its elements to a list of native C# types.
+    /// </summary>
+    /// <param name="value">The JSON array to unwrap.</param>
+    /// <returns>A list representing the unwrapped JSON array, or null if the value is not a JSON array.</returns>
+    /// <exception cref="UnknownElementTypeException">Thrown when an unsupported JSON element type is encountered.</exception>
+    private List<object?> UnwrapJsonArray(object? value)
+    {
+        List<object?> result = new List<object?>();
+
+        // If the value is already a list, unwrap its elements directly.
+        if (value?.GetType() == typeof(List<object?>))
+        {
+            foreach (var item in (List<object?>)value)
+                result.Add(UnwrapJsonValue(item));
+            return result;
+        }
+
+        if (value is not JsonElement element)
+            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonElement.Array expected.");
+        else if (element.ValueKind != JsonValueKind.Array)
+            throw new UnknownElementTypeException($"{element.ValueKind} / JsonElement.Array expected.");
+
+        foreach (JsonElement item in element.EnumerateArray())
+            result.Add(UnwrapJsonValue(item));
+
+        return result;
     }
 
     #endregion
