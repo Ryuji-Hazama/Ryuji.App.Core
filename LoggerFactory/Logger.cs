@@ -11,14 +11,14 @@ namespace Ryuji.App.Core.LoggerFactory;
 /// </summary>
 public enum LogLevel
 {
-    NONE,
+    NONE,   // Unofficial
     TRACE,
     DEBUG,
     INFO,
     WARN,
     ERROR,
     FATAL,
-    ALL
+    ALL    // Unofficial
 }
 
 #endregion LogLevel Enum
