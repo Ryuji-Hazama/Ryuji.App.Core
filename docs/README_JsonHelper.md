@@ -10,6 +10,7 @@
     - [Selialize a DTO data as a JSON String](#selialize-a-dto-data-as-a-json-string)
     - [Save JSON Content to the File](#save-json-content-to-the-file)
     - [Unwrap JSON Object Value](#unwrap-json-object-value)
+  - [Exceptions](#exceptions)
 
 ## Usage
 
@@ -254,4 +255,25 @@ public static class Program {
 }
 ```
 
-- The method above allows you and the users to set the `Age` property in the JSON string both as a number or as a string.
+&nbsp;&nbsp;&nbsp;&nbsp;The method above allows you and the users to set the `Age` property in the JSON string both as a number or as a string.
+
+&nbsp;&nbsp;&nbsp;&nbsp;If you want to access the JSON contents as `Dictionary<string, object?>`:
+
+```csharp
+
+string json_content = "{\"Name\":\"Adam\",\"Age\":29,\"City\":\"Los Angels\"}";
+IJsonHelper helper = new JsonHelper();
+Dictionary<string, object?>? data = helper.DeserializeJsonContent<Dictionary<string, object?>?>(json_content);
+```
+
+&nbsp;&nbsp;&nbsp;&nbsp;Now, you can access the individual properties of the JSON content through the dictionary.
+
+## Exceptions
+
+&nbsp;&nbsp;&nbsp;&nbsp;The `JsonHelper` class may throw the following exceptions during its operations:
+
+| Exception | Description |
+| --- | --- |
+| `JsonHelperExceptions` | Base exception class for all exceptions thrown by the `JsonHelper` class. |
+| `UnknownElementTypeException` | Thrown when an unsupported JSON element type is encountered during unwrapping. |
+| `UnmatchedElementTypeException` | Thrown when the unwrapped value does not match the expected type. |

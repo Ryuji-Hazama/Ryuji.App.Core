@@ -1,5 +1,12 @@
 # Backlog
 
+## TASK-008: Add file not found exception
+**Priority:** P3 | **Tags:** CSV, JSON, Exceptions
+**Updated:** 2026-12-29 10:41
+
+Add file not found exceptions for JSON and CSV handlers.
+
+---
 ## TASK-005: Enable ALL and NONE LogLevels
 **Priority:** P3 | **Tags:** Logger, LogLevel
 **Updated:** 2026-12-26 11:47

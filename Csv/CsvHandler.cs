@@ -3,6 +3,9 @@ using System.Text;
 
 namespace Ryuji.App.Core.Csv;
 
+/// <summary>
+/// Delimiter used in the CSV file.
+/// </summary>
 public class Delimiter
 {
     private Delimiter(string value) { Value = value; }
@@ -14,6 +17,9 @@ public class Delimiter
     public static Delimiter Pipe { get { return new Delimiter("|"); } }
 }
 
+/// <summary>
+/// Newline character(s) used in the CSV file.
+/// </summary>
 public class NewLine
 {
     private NewLine(string value) { Value = value; }
@@ -24,12 +30,20 @@ public class NewLine
     public static NewLine CR { get { return new NewLine("\r"); } }
 }
 
+/// <summary>
+/// Write mode for the CSV file.
+/// Overwrite: The existing content of the CSV file will be replaced with the new content.
+/// Append: The new content will be added to the end of the existing CSV file.
+/// </summary>
 public enum WriteMode
 {
     Overwrite,
     Append
 }
 
+/// <summary>
+/// Handles reading from and writing to CSV files.
+/// </summary>
 public class CsvHandler : ICsvHandler
 {
     #region Constants
@@ -178,7 +192,9 @@ public class CsvHandler : ICsvHandler
     /// </summary>
     /// <param name="data_rows">The list of rows to write to the CSV file.</param>
     /// <param name="new_line">The newline character to use.</param>
-    /// <param name="file_mode">The write mode, either overwrite or append.</param>
+    /// <param name="write_mode">The mode to use when writing to the CSV file, either overwrite or append.</param>
+    /// <param name="write_header">Indicates whether to write the header row to the CSV file. Defaults to true.</param>
+    /// <param name="force_double_quotes">Indicates whether to force double quotes around each field in the CSV file. Defaults to false.</param>
     /// <exception cref="CsvHandlerExceptions">Thrown when an error occurs while writing to the CSV file.</exception>
     public void Write(List<List<string>> data_rows, NewLine? new_line = null, WriteMode write_mode = WriteMode.Overwrite, bool write_header = true, bool force_double_quotes = false)
     {
@@ -381,6 +397,7 @@ public class CsvHandler : ICsvHandler
     /// Joins a list of strings into a single string using the specified delimiter, handling quotes and escaping as necessary.
     /// </summary>
     /// <param name="row">The list of strings representing a row in the CSV file.</param>
+    /// <param name="force_double_quotes">Indicates whether to force double quotes around each field in the CSV file. Defaults to false.</param>
     /// <returns>A single string representing the joined row.</returns>
     private string JoinRow(List<string> row, bool force_double_quotes)
     {
@@ -457,17 +474,16 @@ public interface ICsvHandler
     /// </summary>
     /// <param name="skip_header">Indicates whether the first row is a header and should be skipped.</param>
     /// <returns>A list of rows, where each row is represented as a list of strings.</returns>
-    /// <exception cref="HandlerExceptions.InvalidCSVException"></exception>
-    /// <exception cref="HandlerExceptions.InvalidArgumentException"></exception>
+    /// <exception cref="CsvHandlerExceptions.InvalidCSVException"></exception>
+    /// <exception cref="CsvHandlerExceptions.InvalidArgumentException"></exception>
     List<List<string>> Read(bool skip_header = false);
 
     /// <summary>
     /// Reads the CSV file and returns its contents as a dictionary, where the keys are the header columns and the values are the corresponding row values.
     /// </summary>
-    /// <param name="skip_header">Indicates whether the first row is a header and should be skipped.</param>
     /// <returns>A list of dictionaries, where each dictionary represents a row with header columns as keys.</returns>
-    /// <exception cref="HandlerExceptions.InvalidArgumentException"></exception>
-    /// <exception cref="HandlerExceptions.InvalidCSVException"></exception>
+    /// <exception cref="CsvHandlerExceptions.InvalidArgumentException"></exception>
+    /// <exception cref="CsvHandlerExceptions.InvalidCSVException"></exception>
     List<Dictionary<string, string>> ReadAsDictionaryList();
 
     /// <summary>
@@ -475,10 +491,10 @@ public interface ICsvHandler
     /// </summary>
     /// <param name="data_rows">The list of rows to write to the CSV file, where each row is represented as a list of strings.</param>
     /// <param name="new_line">The newline character to use.</param>
-    /// <param name="file_mode">The write mode, either overwrite or append.</param>
+    /// <param name="write_mode">The write mode, either overwrite or append.</param>
     /// <param name="write_header">Indicates whether to write the header row.</param>
     /// <param name="force_double_quotes">Indicates whether to force double quotes around all values.</param>
-    /// <exception cref="HandlerExceptions">Thrown when an error occurs while writing to the CSV file.</exception>
+    /// <exception cref="CsvHandlerExceptions">Thrown when an error occurs while writing to the CSV file.</exception>
     void Write(List<List<string>> data_rows, NewLine? new_line = null, WriteMode write_mode = WriteMode.Overwrite, bool write_header = true, bool force_double_quotes = false);
 
     /// <summary>
@@ -492,7 +508,7 @@ public interface ICsvHandler
     /// <remarks>
     /// This method converts all objects in the provided data rows to their string representations before writing them to the CSV file.
     /// </remarks>
-    /// <exception cref="HandlerExceptions">Thrown when an error occurs while writing to the CSV file.</exception>
+    /// <exception cref="CsvHandlerExceptions">Thrown when an error occurs while writing to the CSV file.</exception>
     void Write(List<List<object>> data_rows, NewLine? new_line = null, WriteMode write_mode = WriteMode.Overwrite, bool write_header = true, bool force_double_quotes = false);
 }
 

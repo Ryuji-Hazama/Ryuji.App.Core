@@ -1,15 +1,32 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Target and framework settings -->
     <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- Package metadata -->
     <Description>Core functionalities for applications, including logging, component management, and data handling.</Description>
     <PackageTags>core;logger;dll;components;data;json;</PackageTags>
     <Authors>Ryuji Hazama</Authors>
     <Product>Ryuji.App.Core</Product>
     <Copyright>Copyright © 2026 Ryuji Hazama</Copyright>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
+
+    <!-- Source control and repository settings -->
+    <RepositoryUrl>https://github.com/Ryuji-Hazama/Ryuji.App.Core</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Ryuji-Hazama/Ryuji.App.Core</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryBranch>master</RepositoryBranch>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+    <!-- Symbol package settings -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- Documentations -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <PropertyGroup>

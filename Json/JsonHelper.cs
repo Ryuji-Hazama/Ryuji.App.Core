@@ -13,7 +13,14 @@ public class JsonHelper : IJsonHelper
 {
     #region Class Members
 
+    /// <summary>
+    /// The file path of the JSON file to work with.
+    /// </summary>
     public string? File_Path { get; set; }
+
+    /// <summary>
+    /// The JSON content currently loaded in memory.
+    /// </summary>
     public string? Json_Content { get; set; }
 
     #endregion Class Members
@@ -103,6 +110,7 @@ public class JsonHelper : IJsonHelper
     /// </summary>
     /// <param name="content">The object to serialize.</param>
     /// <param name="save">Indicates whether to save the serialized JSON content to the file. Defaults to true.</param>
+    /// <param name="ensure_ascii">Indicates whether to ensure that the serialized JSON content contains only ASCII characters. Defaults to false.</param>
     /// <returns>The serialized JSON content as a string.</returns>
     public string SerializeJsonContent(object content, bool save = true, bool ensure_ascii = false)
     {
@@ -121,6 +129,22 @@ public class JsonHelper : IJsonHelper
     #endregion
 
     #region Helper
+
+    /// <summary>
+    /// Unwraps the value from a JSON element, converting it to a native C# type if possible.
+    /// </summary>
+    /// <typeparam name="T">The expected type of the unwrapped value.</typeparam>
+    /// <param name="value">The JSON value to unwrap.</param>
+    /// <returns>The unwrapped value as a native C# type, or throws an exception if the type does not match.</returns>
+    /// <exception cref="UnmatchedElementTypeException">Thrown when the unwrapped value does not match the expected type.</exception>
+    public T? UnwrapJsonValue<T>(object? value)
+    {
+        object? unwrapped = UnwrapJsonValue(value);
+        if (unwrapped is T result)
+            return result;
+        
+        throw new UnmatchedElementTypeException($"Expected type {typeof(T).Name} but got {unwrapped?.GetType().Name ?? "null"}.");
+    }
 
     /// <summary>
     /// Unwraps the value from a JSON element, converting it to a native C# type if possible.
@@ -171,9 +195,9 @@ public class JsonHelper : IJsonHelper
         }
 
         if (value is not JsonElement element)
-            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonElement.Object expected.");
+            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonValueKind.Object expected.");
         else if (element.ValueKind != JsonValueKind.Object)
-            throw new UnknownElementTypeException($"{element.ValueKind} / JsonElement.Object expected.");
+            throw new UnknownElementTypeException($"{element.ValueKind} / JsonValueKind.Object expected.");
 
         foreach (JsonProperty property in element.EnumerateObject())
             result[property.Name] = UnwrapJsonValue(property.Value);
@@ -200,9 +224,9 @@ public class JsonHelper : IJsonHelper
         }
 
         if (value is not JsonElement element)
-            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonElement.Array expected.");
+            throw new UnknownElementTypeException($"{value?.GetType().ToString() ?? "null"} / JsonValueKind.Array expected.");
         else if (element.ValueKind != JsonValueKind.Array)
-            throw new UnknownElementTypeException($"{element.ValueKind} / JsonElement.Array expected.");
+            throw new UnknownElementTypeException($"{element.ValueKind} / JsonValueKind.Array expected.");
 
         foreach (JsonElement item in element.EnumerateArray())
             result.Add(UnwrapJsonValue(item));
@@ -224,12 +248,59 @@ public class JsonHelper : IJsonHelper
 /// </summary>
 public interface IJsonHelper
 {
+    /// <summary>
+    /// The file path of the JSON file to work with.
+    /// </summary>
     string? File_Path { get; set; }
+
+    /// <summary>
+    /// The JSON content currently loaded in memory.
+    /// </summary>
     string? Json_Content { get; set; }
+
+    /// <summary>
+    /// Loads the JSON content from the file specified by <see cref="File_Path"/>.
+    /// </summary>
+    /// <returns>The loaded JSON content as a string.</returns>
     string LoadJsonContent();
+
+    /// <summary>
+    /// Deserializes the JSON content into an object of type <typeparamref name="T"/>.
+    /// </summary>
+    /// <typeparam name="T">The type to deserialize the JSON content into.</typeparam>
+    /// <param name="json_content">The JSON content to deserialize. If null, uses the currently loaded <see cref="Json_Content"/>.</param>
+    /// <returns>The deserialized object of type <typeparamref name="T"/>.</returns>
     T DeserializeJsonContent<T>(string? json_content = null);
+
+    /// <summary>
+    /// Saves the specified JSON content to the file specified by <see cref="File_Path"/>.
+    /// </summary>
+    /// <param name="json_content">The JSON content to save.</param>
     void SaveJsonContent(string json_content);
+
+    /// <summary>
+    /// Serializes the specified object into JSON content.
+    /// </summary>
+    /// <param name="content">The object to serialize.</param>
+    /// <param name="save">Indicates whether to save the serialized JSON content to the file specified by <see cref="File_Path"/>. Defaults to true.</param>
+    /// <param name="ensure_ascii">Indicates whether to ensure that the serialized JSON content contains only ASCII characters. Defaults to false.</param>
+    /// <returns>The serialized JSON content as a string.</returns>
     string SerializeJsonContent(object content, bool save = true, bool ensure_ascii = false);
+
+    /// <summary>
+    /// Unwraps a JSON value, converting it to a native C# type if possible.
+    /// </summary>
+    /// <typeparam name="T">The expected type of the unwrapped value.</typeparam>
+    /// <param name="value">The JSON value to unwrap.</param>
+    /// <returns>The unwrapped value as a native C# type, or throws an exception if the type does not match.</returns>
+    /// <exception cref="UnmatchedElementTypeException">Thrown when the unwrapped value does not match the expected type.</exception>
+    T? UnwrapJsonValue<T>(object? value);
+
+    /// <summary>
+    /// Unwraps a JSON value, converting it to a native C# type.
+    /// </summary>
+    /// <param name="value">The JSON value to unwrap.</param>
+    /// <returns>The unwrapped value as a native C# type, or null if the value is null.</returns>
     object? UnwrapJsonValue(object? value);
 }
 
