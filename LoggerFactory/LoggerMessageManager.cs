@@ -45,6 +45,9 @@ public partial class Logger : ILoggerMessageManager
 
 #region ILoggerMessageManager
 
+/// <summary>
+/// Interface for managing log messages, including formatting and outputting them to various destinations.
+/// </summary>
 public interface ILoggerMessageManager
 {
 }

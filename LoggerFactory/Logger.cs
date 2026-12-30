@@ -11,13 +11,37 @@ namespace Ryuji.App.Core.LoggerFactory;
 /// </summary>
 public enum LogLevel
 {
+    /// <summary>
+    /// Represents no logging.
+    /// </summary>
     NONE,   // Unofficial
+    /// <summary>
+    /// Represents the most detailed log level, typically used for tracing the flow of the application.
+    /// </summary>
     TRACE,
+    /// <summary>
+    /// Represents a debug log level, used for general debugging information.
+    /// </summary>
     DEBUG,
+    /// <summary>
+    /// Represents an informational log level, used for general information about the application's operation.
+    /// </summary>
     INFO,
+    /// <summary>
+    /// Represents a warning log level, used for potentially harmful situations.
+    /// </summary>
     WARN,
+    /// <summary>
+    /// Represents an error log level, used for error events that might still allow the application to continue running.
+    /// </summary>
     ERROR,
+    /// <summary>
+    /// Represents a fatal log level, used for very severe error events that will presumably lead the application to crash.
+    /// </summary>
     FATAL,
+    /// <summary>
+    /// Represents all log levels, typically used to enable logging for all levels.
+    /// </summary>
     ALL    // Unofficial
 }
 
@@ -25,17 +49,27 @@ public enum LogLevel
 
 #region Logger Class
 
+/// <summary>
+/// Main logger class responsible for handling log messages and directing them to the appropriate outputs.
+/// </summary>
 public partial class Logger : ILogger
 {
     #region Class Members
 
     private readonly string Source;
+    /// <summary>
+    /// Gets or sets the configuration for the logger, including output settings and log level thresholds.
+    /// </summary>
     public ILoggerConfig Config { get; set; } = new LoggerConfig();
 
     #endregion Class Members
 
     #region Constructor
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Logger"/> class with the specified source.
+    /// </summary>
+    /// <param name="source">The source or category of the log messages. This will be replaced with {class_path} in the log output. Use System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.ToString() to get the full class path.</param>
     public Logger(string source)
     {
         Source = source;
@@ -89,7 +123,7 @@ public partial class Logger : ILogger
     public void Trace(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.TRACE, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs a trace message with an exception.
+    /// Logs a trace message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -104,7 +138,7 @@ public partial class Logger : ILogger
     public void Debug(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.DEBUG, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs a debug message with an exception.
+    /// Logs a debug message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -119,7 +153,7 @@ public partial class Logger : ILogger
     public void Info(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.INFO, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs an info message with an exception.
+    /// Logs an info message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -134,7 +168,7 @@ public partial class Logger : ILogger
     public void Warn(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.WARN, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs a warning message with an exception.
+    /// Logs a warning message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -149,7 +183,7 @@ public partial class Logger : ILogger
     public void Error(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.ERROR, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs an error message with an exception.
+    /// Logs an error message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -164,7 +198,7 @@ public partial class Logger : ILogger
     public void Fatal(object message, [CallerLineNumber] int line = 0) => Log(LogLevel.FATAL, message, caller_line_number: line);
 
     /// <summary>
-    /// Logs a fatal message with an exception.
+    /// Logs a fatal message with an exception. The exception message and stack trace will be included in the log output.
     /// </summary>
     /// <param name="message">The message to log.</param>
     /// <param name="ex">The exception to log.</param>
@@ -207,18 +241,87 @@ public partial class Logger : ILogger
 /// </summary>
 public interface ILogger
 {
+    /// <summary>
+    /// Gets or sets the configuration for the logger, including output settings and log level thresholds.
+    /// </summary>
     ILoggerConfig Config { get; set; }
+    /// <summary>
+    /// Logs a trace message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Trace(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a trace message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Trace(object message, Exception ex, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a debug message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Debug(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a debug message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Debug(object message, Exception ex, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs an informational message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Info(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs an informational message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Info(object message, Exception ex, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a warning message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Warn(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a warning message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Warn(object message, Exception ex, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs an error message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Error(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs an error message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Error(object message, Exception ex, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a fatal message.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Fatal(object message, [CallerLineNumber] int line = 0);
+    /// <summary>
+    /// Logs a fatal message with an associated exception. The exception message and stack trace will be included in the log output.
+    /// </summary>
+    /// <param name="message">The message to log.</param>
+    /// <param name="ex">The exception to log.</param>
+    /// <param name="line">The line number from which the log method was called (automatically provided by the compiler).</param>
     void Fatal(object message, Exception ex, [CallerLineNumber] int line = 0);
 }
 

@@ -6,16 +6,41 @@ namespace Ryuji.App.Core.LoggerFactory;
 
 #region Enums
 
+/// <summary>
+/// Defines the types of outputs available for logging.
+/// </summary>
 public enum OutputType
 {
+    /// <summary>
+    /// Output log messages to the console.
+    /// </summary>
     Console,
+    /// <summary>
+    /// Output log messages to a file.
+    /// </summary>
     File,
+    /// <summary>
+    /// No output target is configured.
+    /// </summary>
     Unset
 }
+
+/// <summary>
+/// Defines the modes for handling log files.
+/// </summary>
 public enum LogFileMode
 {
+    /// <summary>
+    /// Append log messages to the existing log file. Automatically roll over to a new file when the maximum file size is reached.
+    /// </summary>
     Append,
+    /// <summary>
+    /// Overwrite the existing log file without rolling over to a new file when the maximum file size is reached.
+    /// </summary>
     Overwrite,
+    /// <summary>
+    /// Create a new log file for each day.
+    /// </summary>
     Daily
 }
 
@@ -23,11 +48,20 @@ public enum LogFileMode
 
 #region LoggerConfig Class
 
+/// <summary>
+/// Represents the configuration for the logger, including output settings and namespaces.
+/// </summary>
 public class LoggerConfig : ILoggerConfig
 {
     #region Class Members
 
+    /// <summary>
+    /// Configuration for console output.
+    /// </summary>
     public OutputConfig ConsoleOutput { get; set; } = new OutputConfig();
+    /// <summary>
+    /// Configuration for file outputs.
+    /// </summary>
     public List<OutputConfig> FileOutputs { get; set; } = new List<OutputConfig>();
     private readonly List<NameSpace> _nameSpaces = new List<NameSpace>();
     private JsonHelper Json_Helper;
@@ -36,6 +70,9 @@ public class LoggerConfig : ILoggerConfig
 
     #region Constructor
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggerConfig"/> class.
+    /// </summary>
     public LoggerConfig()
     {
         LoadLoggerConfig();
@@ -246,6 +283,12 @@ public class LoggerConfig : ILoggerConfig
 
     #region Public Methods
 
+    /// <summary>
+    /// Loads the logger configuration from the specified path or the default configuration.
+    /// </summary>
+    /// <param name="logConfigPath">The path to the logger configuration file. If null, the default configuration will be used.</param>
+    /// <exception cref="ArgumentException">Thrown when the specified log configuration file cannot be loaded or parsed.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the log configuration file contains unsupported or invalid settings.</exception>
     public void LoadLoggerConfig(string? logConfigPath = null)
     {
         try
@@ -265,9 +308,10 @@ public class LoggerConfig : ILoggerConfig
     /// <summary>
     /// Finds the minimum log level for the specified output and target namespace, considering both the output's configured minimum log level and any namespace-specific overrides.
     /// </summary>
-    /// <param name="output">The output configuration for which to determine the minimum log level.</param>
+    /// <param name="output_log_level">The output log level for which to determine the minimum log level.</param>
     /// <param name="target_namespace">The target namespace for which to determine the minimum log level.</param>
-    /// <returns>The effective minimum log level for the specified output and target namespace.</returns>
+    /// <param name="ns">An optional namespace object to use for determining the minimum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The minimum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured minimum log level will be returned.</returns>
     public LogLevel FindMinLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
     {
         ns ??= FindNameSpace(target_namespace);
@@ -280,7 +324,8 @@ public class LoggerConfig : ILoggerConfig
     /// </summary>
     /// <param name="output_log_level">The output log level for which to determine the maximum log level.</param>
     /// <param name="target_namespace">The target namespace for which to determine the maximum log level.</param>
-    /// <returns>The effective maximum log level for the specified output and target namespace.</returns>
+    /// <param name="ns">An optional namespace object to use for determining the maximum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The maximum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured maximum log level will be returned.</returns>
     public LogLevel FindMaxLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
     {
         ns ??= FindNameSpace(target_namespace);
@@ -288,6 +333,11 @@ public class LoggerConfig : ILoggerConfig
         else return output_log_level;
     }
 
+    /// <summary>
+    /// Finds the log settings for the namespace that matches the specified target namespace.
+    /// </summary>
+    /// <param name="target_namespace">The target namespace for which to find the corresponding namespace object.</param>
+    /// <returns>The NameSpace object that matches the specified target namespace, or null if no match is found.</returns>
     public NameSpace? FindNameSpace(string target_namespace)
     {
         foreach (var nameSpace in _nameSpaces)
@@ -297,6 +347,12 @@ public class LoggerConfig : ILoggerConfig
         return null;
     }
 
+    /// <summary>
+    /// Converts an object representing a log level into a LogLevel enum value.
+    /// </summary>
+    /// <param name="log_level">The object representing the log level to convert.</param>
+    /// <returns>The corresponding LogLevel enum value.</returns>
+    /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
     public LogLevel ObjectToLogLevel(object log_level)
     {
         try
@@ -326,14 +382,58 @@ public class LoggerConfig : ILoggerConfig
 
 #region ILoggerConfig Interface
 
+/// <summary>
+/// Defines the contract for logger configuration, including output settings and methods for determining log levels.
+/// </summary>
 public interface ILoggerConfig
 {
+    /// <summary>
+    /// Gets or sets the configuration for console output.
+    /// </summary>
     OutputConfig ConsoleOutput { get; set; }
+
+    /// <summary>
+    /// Gets or sets the list of configurations for file outputs.
+    /// </summary>
     List<OutputConfig> FileOutputs { get; set; }
+
+    /// <summary>
+    /// Loads the logger configuration from the specified path.
+    /// </summary>
+    /// <param name="logger_config_path">The path to the logger configuration file. If null, a default path will be used.</param>
     void LoadLoggerConfig(string? logger_config_path = null);
+
+    /// <summary>
+    /// Finds the minimum log level for the specified output and target namespace.
+    /// </summary>
+    /// <param name="output_log_level">The log level configured for the output.</param>
+    /// <param name="target_namespace">The target namespace for which to find the minimum log level.</param>
+    /// <param name="ns">An optional namespace object to use for determining the minimum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The minimum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured minimum log level will be returned.</returns>
     LogLevel FindMinLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null);
+
+    /// <summary>
+    /// Finds the maximum log level for the specified output and target namespace.
+    /// </summary>
+    /// <param name="output_log_level">The log level configured for the output.</param>
+    /// <param name="target_namespace">The target namespace for which to find the maximum log level.</param>
+    /// <param name="ns">An optional namespace object to use for determining the maximum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The maximum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured maximum log level will be returned.</returns>
     LogLevel FindMaxLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null);
+
+    /// <summary>
+    /// Finds the log settings for the namespace that matches the specified target namespace.
+    /// </summary>
+    /// <param name="target_namespace">The target namespace for which to find the corresponding namespace object.</param>
+    /// <returns>The NameSpace object that matches the specified target namespace, or null if no match is found.</returns>
     NameSpace? FindNameSpace(string target_namespace);
+
+    /// <summary>
+    /// Converts an object representing a log level into a LogLevel enum value.
+    /// </summary>
+    /// <param name="log_level">The object representing the log level to convert.</param>
+    /// <returns>The corresponding LogLevel enum value.</returns>
+    /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
     LogLevel ObjectToLogLevel(object log_level);
 }
 

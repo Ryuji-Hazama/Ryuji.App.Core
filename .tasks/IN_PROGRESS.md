@@ -1,9 +1,9 @@
 # In Progress
 
-## TASK-009: Update README
-**Priority:** P2 | **Tags:** JSON, README
-**Updated:** 2026-12-29 10:43
+## TASK-010: Try Unwrap
+**Priority:** P3 | **Tags:** JSON
+**Updated:** 2026-12-30 14:29
 
-Update ERADME_JsonHelper.md and add Exceptions section.
+Add TryUnwrap method to try and return the result as boolean.
 
 ---
