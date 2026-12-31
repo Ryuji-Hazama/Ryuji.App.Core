@@ -1,3 +1,4 @@
+using System.Runtime.Serialization;
 using Ryuji.App.Core.Consts;
 using Ryuji.App.Core.Containers;
 using Ryuji.App.Core.Json;
@@ -113,8 +114,19 @@ public class LoggerConfig : ILoggerConfig
             try
             {
                 OutputType output_type = ObjectToOutputType(output.Type);
-                LogLevel minLogLevel = ObjectToLogLevel(output.MinLogLevel);
-                LogLevel maxLogLevel = ObjectToLogLevel(output.MaxLogLevel);
+
+                if (!TryConvertObjectToLogLevel(output.MinLogLevel, out LogLevel min_log_level))
+                {
+                    Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to parse MinLogLevel for output '{output.Type}'. Using default MinLogLevel.{LoggerFactoryConsts.COLOR_RESET}");
+                    min_log_level = LoggerFactoryConsts.DEFAULT_MIN_LOG_LEVEL;
+                }
+                if (!TryConvertObjectToLogLevel(output.MaxLogLevel, out LogLevel max_log_level))
+                {
+                    Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to parse MaxLogLevel for output '{output.Type}'. Using default MaxLogLevel.{LoggerFactoryConsts.COLOR_RESET}");
+                    max_log_level = LoggerFactoryConsts.DEFAULT_MAX_LOG_LEVEL;
+                }
+                LogLevel minLogLevel = min_log_level;
+                LogLevel maxLogLevel = max_log_level;
 
                 if (output_type == OutputType.Console)
                 {
@@ -171,15 +183,18 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            output_type = Json_Helper.UnwrapJsonValue(output_type) ?? throw new ArgumentNullException(nameof(output_type), "Output type cannot be null.");
-            object output_type_type = output_type.GetType();
+            if (Json_Helper.UnwrapJsonValue(output_type) is null)
+                throw new ArgumentNullException(nameof(output_type), "Output type cannot be null.");
 
-            if (output_type_type is Type t && t == typeof(OutputType))
-                return (OutputType)output_type;
-            if (output_type_type is Type t2 && t2 == typeof(string))
-                return (OutputType)Enum.Parse(typeof(OutputType), (string)output_type, ignoreCase: true);
-            if (output_type_type is Type t3 && t3 == typeof(int))
-                return (OutputType)(int)output_type;
+            if (Json_Helper.TryUnwrapJsonValue<OutputType>(output_type, out var unwrapped_output_type))
+                return unwrapped_output_type;
+            else if (Json_Helper.TryUnwrapJsonValue<string>(output_type, out var unwrapped_output_type_string))
+                if (string.IsNullOrEmpty(unwrapped_output_type_string))
+                    throw new ArgumentNullException(nameof(output_type), "Output type string cannot be null or empty.");
+                else
+                    return (OutputType)Enum.Parse(typeof(OutputType), unwrapped_output_type_string, ignoreCase: true);
+            else if (Json_Helper.TryUnwrapJsonValue<int>(output_type, out var unwrapped_output_type_int))
+                return (OutputType)unwrapped_output_type_int;
             else
                 throw new InvalidOperationException($"Unsupported output type format: {output_type}");
         }
@@ -193,15 +208,18 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            log_file_mode = Json_Helper.UnwrapJsonValue(log_file_mode) ?? throw new ArgumentNullException(nameof(log_file_mode), "Log file mode cannot be null.");
-            object log_file_mode_type = log_file_mode.GetType();
+            if (Json_Helper.UnwrapJsonValue(log_file_mode) is null)
+                throw new ArgumentNullException(nameof(log_file_mode), "Log file mode cannot be null.");
 
-            if (log_file_mode_type is Type t && t == typeof(LogFileMode))
-                return (LogFileMode)log_file_mode;
-            if (log_file_mode_type is Type t2 && t2 == typeof(string))
-                return (LogFileMode)Enum.Parse(typeof(LogFileMode), (string)log_file_mode, ignoreCase: true);
-            if (log_file_mode_type is Type t3 && t3 == typeof(int))
-                return (LogFileMode)(int)log_file_mode;
+            if (Json_Helper.TryUnwrapJsonValue<LogFileMode>(log_file_mode, out var unwrapped_log_file_mode))
+                return unwrapped_log_file_mode;
+            else if (Json_Helper.TryUnwrapJsonValue<string>(log_file_mode, out var unwrapped_log_file_mode_string))
+                if (string.IsNullOrEmpty(unwrapped_log_file_mode_string))
+                    throw new ArgumentNullException(nameof(log_file_mode), "Log file mode string cannot be null or empty.");
+                else
+                    return (LogFileMode)Enum.Parse(typeof(LogFileMode), unwrapped_log_file_mode_string, ignoreCase: true);
+            else if (Json_Helper.TryUnwrapJsonValue<int>(log_file_mode, out var unwrapped_log_file_mode_int))
+                return (LogFileMode)unwrapped_log_file_mode_int;
             else
                 throw new InvalidOperationException($"Unsupported log file mode format: {log_file_mode}");
         }
@@ -215,14 +233,17 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            max_file_size = Json_Helper.UnwrapJsonValue(max_file_size) ?? throw new ArgumentNullException(nameof(max_file_size), "Max file size cannot be null.");
-            object max_file_size_type = max_file_size.GetType();
+            if (Json_Helper.UnwrapJsonValue(max_file_size) is null)
+                throw new ArgumentNullException(nameof(max_file_size), "Max file size cannot be null.");
 
-            if (max_file_size_type is Type t && t == typeof(int))
-                return (int)max_file_size;
-            else if (max_file_size_type is Type t2 && t2 == typeof(string))
+            if (Json_Helper.TryUnwrapJsonValue<int>(max_file_size, out var unwrapped_max_file_size_int))
+                return unwrapped_max_file_size_int;
+            else if (Json_Helper.TryUnwrapJsonValue<string>(max_file_size, out var unwrapped_max_file_size_string))
             {
-                string size_str = max_file_size.ToString()?.ToUpper() ?? throw new InvalidOperationException("Max file size string is null or empty.");
+                if (string.IsNullOrEmpty(unwrapped_max_file_size_string))
+                    throw new ArgumentNullException(nameof(max_file_size), "Max file size string cannot be null or empty.");
+
+                string size_str = unwrapped_max_file_size_string.ToUpper();
                 if (size_str.EndsWith("KB") || size_str.EndsWith("K"))
                 {
                     double size_value = double.Parse(size_str.TrimEnd('K', 'B')) * 1024;
@@ -236,6 +257,11 @@ public class LoggerConfig : ILoggerConfig
                 else if (size_str.EndsWith("GB") || size_str.EndsWith("G"))
                 {
                     double size_value = double.Parse(size_str.TrimEnd('G', 'B')) * 1024 * 1024 * 1024;
+                    return (int)size_value;
+                }
+                else if (size_str.EndsWith("B"))
+                {
+                    double size_value = double.Parse(size_str.TrimEnd('B'));
                     return (int)size_value;
                 }
                 else
@@ -262,10 +288,24 @@ public class LoggerConfig : ILoggerConfig
                 {
                     NameSpace ns = new NameSpace
                     {
-                        Name = nameSpace.Name,
-                        MinLogLevel = ObjectToLogLevel(nameSpace.MinLogLevel),
-                        MaxLogLevel = ObjectToLogLevel(nameSpace.MaxLogLevel)
+                        Name = nameSpace.Name
                     };
+
+                    if (!TryConvertObjectToLogLevel(nameSpace.MinLogLevel, out LogLevel ns_min_log_level))
+                    {
+                        Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to parse MinLogLevel for namespace '{nameSpace.Name}'. Using default MinLogLevel.{LoggerFactoryConsts.COLOR_RESET}");
+                        ns.MinLogLevel = LoggerFactoryConsts.DEFAULT_MIN_LOG_LEVEL;
+                    }
+                    else
+                        ns.MinLogLevel = ns_min_log_level;
+
+                    if (!TryConvertObjectToLogLevel(nameSpace.MaxLogLevel, out LogLevel ns_max_log_level))
+                    {
+                        Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to parse MaxLogLevel for namespace '{nameSpace.Name}'. Using default MaxLogLevel.{LoggerFactoryConsts.COLOR_RESET}");
+                        ns.MaxLogLevel = LoggerFactoryConsts.DEFAULT_MAX_LOG_LEVEL;
+                    }
+                    else
+                        ns.MaxLogLevel = ns_max_log_level;
 
                     _nameSpaces.Add(ns);
                 }
@@ -351,27 +391,43 @@ public class LoggerConfig : ILoggerConfig
     /// Converts an object representing a log level into a LogLevel enum value.
     /// </summary>
     /// <param name="log_level">The object representing the log level to convert.</param>
-    /// <returns>The corresponding LogLevel enum value.</returns>
+    /// <param name="log_level_out">The output parameter that will contain the converted LogLevel enum value if the conversion is successful.</param>
+    /// <returns>True if the conversion was successful; otherwise, false.</returns>
     /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
-    public LogLevel ObjectToLogLevel(object log_level)
+    public bool TryConvertObjectToLogLevel(object log_level, out LogLevel log_level_out)
     {
         try
         {
-            log_level = Json_Helper.UnwrapJsonValue(log_level) ?? throw new ArgumentNullException(nameof(log_level), "Log level cannot be null.");
-            object log_level_type = log_level.GetType() ?? typeof(object);
+            if (Json_Helper.UnwrapJsonValue(log_level) is null)
+                throw new ArgumentNullException(nameof(log_level), "Log level cannot be null.");
 
-            if (log_level_type is Type t && t == typeof(LogLevel))
-                return (LogLevel)log_level;
-            if (log_level_type is Type t2 && t2 == typeof(string))
-                return (LogLevel)Enum.Parse(typeof(LogLevel), (string)log_level, ignoreCase: true);
-            if (log_level_type is Type t3 && t3 == typeof(int))
-                return (LogLevel)(int)log_level;
+            if (Json_Helper.TryUnwrapJsonValue<LogLevel>(log_level, out var unwrapped_log_level))
+            {
+                log_level_out = unwrapped_log_level;
+                return true;
+            }
+            else if (Json_Helper.TryUnwrapJsonValue<string>(log_level, out var unwrapped_log_level_string))
+            {
+                if (string.IsNullOrEmpty(unwrapped_log_level_string))
+                    throw new ArgumentNullException(nameof(log_level), "Log level string cannot be null or empty.");
+                else
+                {
+                    log_level_out = (LogLevel)Enum.Parse(typeof(LogLevel), unwrapped_log_level_string, ignoreCase: true);
+                    return true;
+                }
+            }
+            else if (Json_Helper.TryUnwrapJsonValue<int>(log_level, out var unwrapped_log_level_int))
+            {
+                log_level_out = (LogLevel)unwrapped_log_level_int;
+                return true;
+            }
             else
-                throw new InvalidOperationException($"Unsupported log level type: {log_level_type}");
+                throw new InvalidOperationException($"Unsupported log level type: {log_level.GetType()}");
         }
-        catch (Exception ex)
+        catch
         {
-            throw new ArgumentException($"Failed to convert log level: {log_level}", ex);
+            log_level_out = default;
+            return false;
         }
     }
 
@@ -432,9 +488,10 @@ public interface ILoggerConfig
     /// Converts an object representing a log level into a LogLevel enum value.
     /// </summary>
     /// <param name="log_level">The object representing the log level to convert.</param>
-    /// <returns>The corresponding LogLevel enum value.</returns>
+    /// <param name="log_level_out">The resulting LogLevel enum value if the conversion is successful.</param>
+    /// <returns>True if the conversion was successful; otherwise, false.</returns>
     /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
-    LogLevel ObjectToLogLevel(object log_level);
+    bool TryConvertObjectToLogLevel(object log_level, out LogLevel log_level_out);
 }
 
 #endregion ILoggerConfig Interface
