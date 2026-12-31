@@ -97,6 +97,9 @@ public partial class Logger : ILoggerFileManager
 
 #region ILoggerFileManager
 
+/// <summary>
+/// Interface for managing log files.
+/// </summary>
 public interface ILoggerFileManager
 {
 }

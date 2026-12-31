@@ -1,5 +1,12 @@
 # Done
 
+## TASK-009: Update README
+**Priority:** P2 | **Tags:** JSON, README
+**Updated:** 2026-12-30 14:29
+
+Update ERADME_JsonHelper.md and add Exceptions section.
+
+---
 ## TASK-006: Add Dictionary convertor
 **Priority:** P3 | **Tags:** JSON
 **Updated:** 2026-12-28 16:42

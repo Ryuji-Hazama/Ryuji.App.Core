@@ -9,11 +9,26 @@ namespace Ryuji.App.Core.Csv;
 public class Delimiter
 {
     private Delimiter(string value) { Value = value; }
+    /// <summary>
+    /// Gets the string value of the delimiter.
+    /// </summary>
     public string Value { get; private set; }
 
+    /// <summary>
+    /// Gets the comma(,) delimiter.
+    /// </summary>
     public static Delimiter Comma { get { return new Delimiter(","); } }
+    /// <summary>
+    /// Gets the tab(\t) delimiter.
+    /// </summary>
     public static Delimiter Tab { get { return new Delimiter("\t"); } }
+    /// <summary>
+    /// Gets the semicolon(;) delimiter.
+    /// </summary>
     public static Delimiter Semicolon { get { return new Delimiter(";"); } }
+    /// <summary>
+    /// Gets the pipe(|) delimiter.
+    /// </summary>
     public static Delimiter Pipe { get { return new Delimiter("|"); } }
 }
 
@@ -23,10 +38,22 @@ public class Delimiter
 public class NewLine
 {
     private NewLine(string value) { Value = value; }
+    /// <summary>
+    /// Gets the string value of the newline character(s).
+    /// </summary>
     public string Value { get; private set; }
 
+    /// <summary>
+    /// Gets the CRLF(\r\n) newline character(s).
+    /// </summary>
     public static NewLine CRLF { get { return new NewLine("\r\n"); } }
+    /// <summary>
+    /// Gets the LF(\n) newline character(s).
+    /// </summary>
     public static NewLine LF { get { return new NewLine("\n"); } }
+    /// <summary>
+    /// Gets the CR(\r) newline character(s).
+    /// </summary>
     public static NewLine CR { get { return new NewLine("\r"); } }
 }
 
@@ -37,7 +64,13 @@ public class NewLine
 /// </summary>
 public enum WriteMode
 {
+    /// <summary>
+    /// The existing content of the CSV file will be replaced with the new content.
+    /// </summary>
     Overwrite,
+    /// <summary>
+    /// The new content will be added to the end of the existing CSV data.
+    /// </summary>
     Append
 }
 
@@ -46,13 +79,46 @@ public enum WriteMode
 /// </summary>
 public class CsvHandler : ICsvHandler
 {
+    #region Class members
+
+    /// <summary>
+    /// The name of the CSV file.
+    /// </summary>
+    public string File_Name { get; set; }
+    /// <summary>
+    /// The encoding to use when reading or writing the CSV file.
+    /// </summary>
+    public Encoding File_Encoding { get; set; }
+    /// <summary>
+    /// The delimiter used to separate values in the CSV file.
+    /// </summary>
+    public string Csv_Delimiter { get; set; }
+    /// <summary>
+    /// Indicates whether the CSV file has a header row.
+    /// </summary>
+    public bool Has_Header { get; set; }
+    /// <summary>
+    /// The list of header column names.
+    /// </summary>
+    public List<string> Header { get; set; }
+    /// <summary>
+    /// The newline character(s) used in the CSV file.
+    /// </summary>
+    public string New_Line { get; set; }
+
     #region Constants
 
     const string DEFAULT_ENCODING = "UTF-8";
     const string DEFAULT_DELIMITER = ",";
+
+    /// <summary>
+    /// The key used to identify the row index in the CSV data.
+    /// </summary>
     public const string KEY_ROW_INDEX = "row_index,";   // I think no one will use comma in the column name
 
     #endregion Constants
+
+    #endregion Class members
 
     #region Constructor
 
@@ -83,17 +149,6 @@ public class CsvHandler : ICsvHandler
     }
 
     #endregion Constructor
-
-    #region Class members
-
-    public string File_Name { get; set; }
-    public Encoding File_Encoding { get; set; }
-    public string Csv_Delimiter { get; set; }
-    public bool Has_Header { get; set; }
-    public List<string> Header { get; set; }
-    public string New_Line { get; set; }
-
-    #endregion Class members
 
     #region Public Methods
 
