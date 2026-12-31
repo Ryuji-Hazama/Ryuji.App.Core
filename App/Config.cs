@@ -7,6 +7,9 @@ using System.Text.Json;
 
 namespace Ryuji.App.Core.App
 {
+    /// <summary>
+    /// Manages the Ryuji.App.Core configuration.
+    /// </summary>
     public static class ConfigManager
     {
         private static Config? _config = null;

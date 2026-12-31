@@ -89,7 +89,6 @@ public class ComponentsLibrary : IComponentsLibrary
     /// <typeparam name="T">The expected type of the component.</typeparam>
     /// <param name="component_name">The name of the component to retrieve.</param>
     /// <param name="parameters">Optional parameters to pass to the component's constructor if it needs to be created.</param>
-    /// <param name="use_interface">Whether to use the component's interface or context when creating it.</param>
     /// <returns>The requested component cast to the specified type.</returns>
     /// <exception cref="KeyNotFoundException"></exception>
     /// <exception cref="TypeLoadException"></exception>
@@ -177,7 +176,20 @@ public class ComponentsLibrary : IComponentsLibrary
 /// </summary>
 public interface IComponentsLibrary
 {
+    /// <summary>
+    /// Invokes a method on a component with the specified name and parameters.
+    /// </summary>
+    /// <param name="component_name">The name of the component.</param>
+    /// <param name="method_name">The name of the method to invoke.</param>
+    /// <param name="parameters">The parameters to pass to the method.</param>
+    /// <returns>The result of the method invocation.</returns>
     object Invoke(string component_name, string method_name, object[]? parameters = null);
+    /// <summary>
+    /// Gets a component of the specified type with the specified name and parameters.
+    /// </summary>
+    /// <param name="component_name">The name of the component.</param>
+    /// <param name="parameters">The parameters to pass to the component's constructor.</param>
+    /// <returns>The component instance.</returns>
     T GetComponent<T>(string component_name, object[]? parameters = null);
 }
 
