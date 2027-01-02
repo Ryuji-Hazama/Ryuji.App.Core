@@ -1,9 +1,9 @@
 # In Progress
 
-## TASK-010: Try Unwrap
-**Priority:** P3 | **Tags:** JSON
-**Updated:** 2026-12-30 14:29
+## TASK-011: DTO List to CSV
+**Priority:** P3 | **Tags:** CSV
+**Updated:** 2027-01-02 15:31
 
-Add TryUnwrap method to try and return the result as boolean.
+Convert a list of DTO to CSV.
 
 ---

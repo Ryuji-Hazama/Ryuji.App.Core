@@ -1,12 +1,5 @@
 # Backlog
 
-## TASK-012: Silence warning
-**Priority:** P2 | **Tags:** Logger
-**Updated:** 2026-12-31 06:27
-
-Silence the warning when no configuration file found, but configuration DTO was provided.
-
----
 ## TASK-008: Add file not found exception
 **Priority:** P3 | **Tags:** CSV, JSON, Exceptions
 **Updated:** 2026-12-29 10:41

@@ -14,6 +14,14 @@ public static class LoggerFactoryConsts
     /// </summary>
     public const string DEFAULT_LOG_FILE_PATH = "logs";
     /// <summary>
+    /// The default minimum log level for the LoggerFactory.
+    /// </summary>
+    public const LoggerFactory.LogLevel DEFAULT_MIN_LOG_LEVEL = LoggerFactory.LogLevel.INFO;
+    /// <summary>
+    /// The default maximum log level for the LoggerFactory.
+    /// </summary>
+    public const LoggerFactory.LogLevel DEFAULT_MAX_LOG_LEVEL = LoggerFactory.LogLevel.FATAL;
+    /// <summary>
     /// The default format string to be used for console log messages.
     /// </summary>
     public const string DEFAULT_CONSOLE_LOG_FORMAT = "${level}: ${message}";
@@ -44,7 +52,7 @@ public static class LoggerFactoryConsts
     /// <summary>
     /// The ANSI escape code for the color used to highlight warn-level log messages.
     /// </summary>
-    public const string COLOR_WARN = "\x1b[91m";
+    public const string COLOR_WARN = "\x1b[33m";
     //Red
     /// <summary>
     /// The ANSI escape code for the color used to highlight error-level log messages.

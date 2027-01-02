@@ -78,7 +78,7 @@ public class JsonHelper : IJsonHelper
         return JsonSerializer.Deserialize<T>(json_content)!;
     }
 
-    #endregion
+    #endregion Reader
 
     #region Writer
 
@@ -126,7 +126,7 @@ public class JsonHelper : IJsonHelper
         return Json_Content;
     }
 
-    #endregion
+    #endregion Writer
 
     #region Helper
 
@@ -137,7 +137,7 @@ public class JsonHelper : IJsonHelper
     /// <param name="value">The JSON value to unwrap.</param>
     /// <returns>The unwrapped value as a native C# type, or throws an exception if the type does not match.</returns>
     /// <exception cref="UnmatchedElementTypeException">Thrown when the unwrapped value does not match the expected type.</exception>
-    public T? UnwrapJsonValue<T>(object? value)
+    public static T? UnwrapJsonValue<T>(object? value)
     {
         object? unwrapped = UnwrapJsonValue(value);
         if (unwrapped is T result)
@@ -147,12 +147,42 @@ public class JsonHelper : IJsonHelper
     }
 
     /// <summary>
+    /// Attempts to unwrap the value from a JSON element, converting it to a native C# type if possible.
+    /// </summary>
+    /// <typeparam name="T">The expected type of the unwrapped value.</typeparam>
+    /// <param name="value">The JSON value to unwrap.</param>
+    /// <param name="result">The unwrapped value as a native C# type, or default if the unwrapping fails.</param>
+    /// <returns>True if the unwrapping was successful; otherwise, false.</returns>
+    /// <exception cref="UnknownElementTypeException">Thrown when the JSON element type is unknown or unsupported.</exception>
+    public static bool TryUnwrapJsonValue<T>(object? value, out T? result)
+    {
+        try
+        {
+            result = UnwrapJsonValue<T>(value);
+            return true;
+        }
+        catch (UnknownElementTypeException)
+        {
+            throw;
+        }
+        catch
+        {
+#if DEBUG
+            throw;
+#else
+            result = default;
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>
     /// Unwraps the value from a JSON element, converting it to a native C# type if possible.
     /// </summary>
     /// <param name="value">The JSON value to unwrap.</param>
     /// <returns>The unwrapped value as a native C# type, or the original value if it is not a JSON element.</returns>
     /// <exception cref="ArgumentException"></exception>
-    public object? UnwrapJsonValue(object? value)
+    public static object? UnwrapJsonValue(object? value)
     {
         if (value?.GetType() == typeof(Dictionary<string, object?>))
             return UnwrapJsonObject(value);
@@ -176,13 +206,19 @@ public class JsonHelper : IJsonHelper
         };
     }
 
+    #endregion Helper
+
+    #endregion
+
+    #region Private Methods
+
     /// <summary>
     /// Unwraps a JSON object, converting its properties to a dictionary of native C# types.
     /// </summary>
     /// <param name="value">The JSON object to unwrap.</param>
     /// <returns>A dictionary representing the unwrapped JSON object, or null if the value is not a JSON object.</returns>
     /// <exception cref="UnknownElementTypeException">Thrown when an unsupported JSON element type is encountered.</exception>
-    private Dictionary<string, object?> UnwrapJsonObject(object? value)
+    private static Dictionary<string, object?> UnwrapJsonObject(object? value)
     {
         Dictionary<string, object?> result = new Dictionary<string, object?>();
 
@@ -211,7 +247,7 @@ public class JsonHelper : IJsonHelper
     /// <param name="value">The JSON array to unwrap.</param>
     /// <returns>A list representing the unwrapped JSON array, or null if the value is not a JSON array.</returns>
     /// <exception cref="UnknownElementTypeException">Thrown when an unsupported JSON element type is encountered.</exception>
-    private List<object?> UnwrapJsonArray(object? value)
+    private static List<object?> UnwrapJsonArray(object? value)
     {
         List<object?> result = new List<object?>();
 
@@ -233,8 +269,6 @@ public class JsonHelper : IJsonHelper
 
         return result;
     }
-
-    #endregion
 
     #endregion
 }
@@ -286,22 +320,6 @@ public interface IJsonHelper
     /// <param name="ensure_ascii">Indicates whether to ensure that the serialized JSON content contains only ASCII characters. Defaults to false.</param>
     /// <returns>The serialized JSON content as a string.</returns>
     string SerializeJsonContent(object content, bool save = true, bool ensure_ascii = false);
-
-    /// <summary>
-    /// Unwraps a JSON value, converting it to a native C# type if possible.
-    /// </summary>
-    /// <typeparam name="T">The expected type of the unwrapped value.</typeparam>
-    /// <param name="value">The JSON value to unwrap.</param>
-    /// <returns>The unwrapped value as a native C# type, or throws an exception if the type does not match.</returns>
-    /// <exception cref="UnmatchedElementTypeException">Thrown when the unwrapped value does not match the expected type.</exception>
-    T? UnwrapJsonValue<T>(object? value);
-
-    /// <summary>
-    /// Unwraps a JSON value, converting it to a native C# type.
-    /// </summary>
-    /// <param name="value">The JSON value to unwrap.</param>
-    /// <returns>The unwrapped value as a native C# type, or null if the value is null.</returns>
-    object? UnwrapJsonValue(object? value);
 }
 
 #endregion IJsonHelper Interface

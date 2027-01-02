@@ -9,10 +9,12 @@
     <!-- Package metadata -->
     <Description>Core functionalities for applications, including logging, component management, and data handling.</Description>
     <PackageTags>core;logger;dll;components;data;json;</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
     <Authors>Ryuji Hazama</Authors>
     <Product>Ryuji.App.Core</Product>
-    <Copyright>Copyright © 2026 Ryuji Hazama</Copyright>
-    <Version>1.1.0</Version>
+    <PackageId>Ryuji.App.Core</PackageId>
+    <Copyright>Copyright © 2027 Ryuji Hazama</Copyright>
+    <Version>1.2.0-alpha.1</Version>
 
     <!-- Source control and repository settings -->
     <RepositoryUrl>https://github.com/Ryuji-Hazama/Ryuji.App.Core</RepositoryUrl>
@@ -29,16 +31,11 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <PackageId>Ryuji.App.Core</PackageId>
-  </PropertyGroup>
-
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="docs\**\*" Pack="true" PackagePath="docs\" />
     <None Include="LICENSE" Pack="true" PackagePath="\" />
+    <None Include="icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <!-- Remove comment out if you use the Component Management feature -->
