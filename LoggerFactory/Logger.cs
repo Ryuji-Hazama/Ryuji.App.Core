@@ -60,7 +60,7 @@ public partial class Logger : ILogger
     /// <summary>
     /// Gets or sets the configuration for the logger, including output settings and log level thresholds.
     /// </summary>
-    public ILoggerConfig Config { get; set; } = new LoggerConfig();
+    public ILoggerConfiguration Config { get; set; }
 
     #endregion Class Members
 
@@ -70,9 +70,22 @@ public partial class Logger : ILogger
     /// Initializes a new instance of the <see cref="Logger"/> class with the specified source.
     /// </summary>
     /// <param name="source">The source or category of the log messages. This will be replaced with {class_path} in the log output. Use System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.ToString() to get the full class path.</param>
-    public Logger(string source)
+    /// <param name="config">The logger configuration to use. If null, a default configuration will be created.</param>
+    public Logger(string source, ILoggerConfiguration? config = null)
     {
         Source = source;
+        Config = config ?? new LoggerConfiguration();
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Logger"/> class with the specified source and configuration path.
+    /// </summary>
+    /// <param name="source">The source or category of the log messages. This will be replaced with {class_path} in the log output. Use System.Reflection.MethodBase.GetCurrentMethod().DeclaringType.ToString() to get the full class path.</param>
+    /// <param name="config_path">The path to the logger configuration file.</param>
+    public Logger(string source, string config_path)
+    {
+        Source = source;
+        Config = new LoggerConfiguration(config_path);
     }
 
     #endregion Constructor
@@ -244,7 +257,7 @@ public interface ILogger
     /// <summary>
     /// Gets or sets the configuration for the logger, including output settings and log level thresholds.
     /// </summary>
-    ILoggerConfig Config { get; set; }
+    ILoggerConfiguration Config { get; set; }
     /// <summary>
     /// Logs a trace message.
     /// </summary>

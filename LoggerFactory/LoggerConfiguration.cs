@@ -1,4 +1,3 @@
-using System.Runtime.Serialization;
 using Ryuji.App.Core.Consts;
 using Ryuji.App.Core.Containers;
 using Ryuji.App.Core.Json;
@@ -47,53 +46,200 @@ public enum LogFileMode
 
 #endregion Enums
 
-#region LoggerConfig Class
+#region LoggerConfiguration Class
 
 /// <summary>
 /// Represents the configuration for the logger, including output settings and namespaces.
+/// This class implements the <see cref="ILoggerConfiguration"/> interface.
 /// </summary>
-public class LoggerConfig : ILoggerConfig
+public class LoggerConfiguration : ILoggerConfiguration
 {
     #region Class Members
 
     /// <summary>
     /// Configuration for console output.
     /// </summary>
-    public OutputConfig ConsoleOutput { get; set; } = new OutputConfig();
+    public OutputConfig ConsoleOutput { get; set; } = new OutputConfig(){ Format = LoggerFactoryConsts.DEFAULT_CONSOLE_LOG_FORMAT };
     /// <summary>
     /// Configuration for file outputs.
     /// </summary>
     public List<OutputConfig> FileOutputs { get; set; } = new List<OutputConfig>();
-    private readonly List<NameSpace> _nameSpaces = new List<NameSpace>();
-    private JsonHelper Json_Helper;
+    /// <summary>
+    /// List of namespace specific logging configurations.
+    /// </summary>
+    public readonly List<NameSpace> NameSpaces = new List<NameSpace>();
 
     #endregion Class Members
 
     #region Constructor
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LoggerConfig"/> class.
+    /// Initializes a new instance of the <see cref="LoggerConfiguration"/> class.
     /// </summary>
-    public LoggerConfig()
+    public LoggerConfiguration(string? log_config_path = null)
     {
-        LoadLoggerConfig();
-        if (Json_Helper is null)
-            Json_Helper = new JsonHelper();
+        LoadLoggerConfig(log_config_path);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggerConfiguration"/> class with the specified console output, file outputs, and namespace configurations.
+    /// </summary>
+    /// <param name="console_output">The configuration for console output.</param>
+    /// <param name="file_outputs">The configurations for file outputs.</param>
+    /// <param name="name_spaces">The namespace specific logging configurations.</param>
+    public LoggerConfiguration(OutputConfig console_output, List<OutputConfig>? file_outputs = null, List<NameSpace>? name_spaces = null)
+    {
+        ConsoleOutput = console_output;
+        FileOutputs = file_outputs ?? new List<OutputConfig>();
+        NameSpaces.AddRange(name_spaces ?? new List<NameSpace>());
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggerConfiguration"/> class with the specified file outputs and namespace configurations.
+    /// </summary>
+    /// <param name="file_outputs">The configurations for file outputs.</param>
+    /// <param name="name_spaces">The namespace specific logging configurations.</param>
+    public LoggerConfiguration(List<OutputConfig> file_outputs, List<NameSpace>? name_spaces = null)
+    {
+        FileOutputs = file_outputs;
+        NameSpaces.AddRange(name_spaces ?? new List<NameSpace>());
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggerConfiguration"/> class with the specified namespace configurations.
+    /// </summary>
+    /// <param name="name_spaces">The namespace specific logging configurations.</param>
+    public LoggerConfiguration(List<NameSpace> name_spaces)
+    {
+        NameSpaces.AddRange(name_spaces);
     }
 
     #endregion Constructor
 
+    #region Public Methods
+
+    /// <summary>
+    /// Loads the logger configuration from the specified path or the default configuration.
+    /// </summary>
+    /// <param name="log_config_path">The path to the logger configuration file. If null, the default configuration will be used.</param>
+    /// <exception cref="ArgumentException">Thrown when the specified log configuration file cannot be loaded or parsed.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the log configuration file contains unsupported or invalid settings.</exception>
+    public void LoadLoggerConfig(string? log_config_path = null)
+    {
+        try
+        {
+            Config config = App.ConfigManager.GetConfig();
+            string? log_config_json = log_config_path ?? config.Logger.LogConfig;
+            ConfigurationFile logger_config = LoadConfigFromJson(log_config_json);
+            LoadOutputSettings(logger_config.Outputs);
+            LoadNameSpaceSettings(logger_config.NameSpaces);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"{LoggerFactoryConsts.COLOR_ERROR}Error loading logger configuration: {ex.Message}{LoggerFactoryConsts.COLOR_RESET}");
+        }
+    }
+
+    /// <summary>
+    /// Finds the minimum log level for the specified output and target namespace, considering both the output's configured minimum log level and any namespace-specific overrides.
+    /// </summary>
+    /// <param name="output_log_level">The output log level for which to determine the minimum log level.</param>
+    /// <param name="target_namespace">The target namespace for which to determine the minimum log level.</param>
+    /// <param name="ns">An optional namespace object to use for determining the minimum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The minimum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured minimum log level will be returned.</returns>
+    public LogLevel FindMinLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
+    {
+        ns ??= FindNameSpace(target_namespace);
+        if (ns != null) return ns.MinLogLevel;
+        else return output_log_level;
+    }
+
+    /// <summary>
+    /// Finds the maximum log level for the specified output log level and target namespace, considering both the output's configured maximum log level and any namespace-specific overrides.
+    /// </summary>
+    /// <param name="output_log_level">The output log level for which to determine the maximum log level.</param>
+    /// <param name="target_namespace">The target namespace for which to determine the maximum log level.</param>
+    /// <param name="ns">An optional namespace object to use for determining the maximum log level. If null, the namespace will be looked up based on the target namespace.</param>
+    /// <returns>The maximum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured maximum log level will be returned.</returns>
+    public LogLevel FindMaxLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
+    {
+        ns ??= FindNameSpace(target_namespace);
+        if (ns != null) return ns.MaxLogLevel;
+        else return output_log_level;
+    }
+
+    /// <summary>
+    /// Finds the log settings for the namespace that matches the specified target namespace.
+    /// </summary>
+    /// <param name="target_namespace">The target namespace for which to find the corresponding namespace object.</param>
+    /// <returns>The NameSpace object that matches the specified target namespace, or null if no match is found.</returns>
+    public NameSpace? FindNameSpace(string target_namespace)
+    {
+        foreach (var nameSpace in NameSpaces)
+            if (target_namespace.StartsWith(nameSpace.Name))
+                return nameSpace;
+
+        return null;
+    }
+
+    /// <summary>
+    /// Converts an object representing a log level into a LogLevel enum value.
+    /// </summary>
+    /// <param name="log_level">The object representing the log level to convert.</param>
+    /// <param name="log_level_out">The output parameter that will contain the converted LogLevel enum value if the conversion is successful.</param>
+    /// <returns>True if the conversion was successful; otherwise, false.</returns>
+    /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
+    public static bool TryConvertObjectToLogLevel(object log_level, out LogLevel log_level_out)
+    {
+        try
+        {
+            if (JsonHelper.UnwrapJsonValue(log_level) is null)
+                throw new ArgumentNullException(nameof(log_level), "Log level cannot be null.");
+
+            if (JsonHelper.TryUnwrapJsonValue<LogLevel>(log_level, out var unwrapped_log_level))
+            {
+                log_level_out = unwrapped_log_level;
+                return true;
+            }
+            else if (JsonHelper.TryUnwrapJsonValue<string>(log_level, out var unwrapped_log_level_string))
+            {
+                if (string.IsNullOrEmpty(unwrapped_log_level_string))
+                    throw new ArgumentNullException(nameof(log_level), "Log level string cannot be null or empty.");
+                else
+                {
+                    log_level_out = (LogLevel)Enum.Parse(typeof(LogLevel), unwrapped_log_level_string, ignoreCase: true);
+                    return true;
+                }
+            }
+            else if (JsonHelper.TryUnwrapJsonValue<int>(log_level, out var unwrapped_log_level_int))
+            {
+                log_level_out = (LogLevel)unwrapped_log_level_int;
+                return true;
+            }
+            else
+                throw new InvalidOperationException($"Unsupported log level type: {log_level.GetType()}");
+        }
+        catch
+        {
+            Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to convert log level: {log_level}.{LoggerFactoryConsts.COLOR_RESET}");
+            log_level_out = default;
+            return false;
+        }
+    }
+
+    #endregion Public Methods
+
     #region Private Methods
 
-    private ConfigurationFile LoadConfigFromJson(string log_config_json)
+    private ConfigurationFile LoadConfigFromJson(string? log_config_json)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(log_config_json) || !File.Exists(log_config_json))
                 throw new InvalidOperationException($"Logger configuration file not found: {log_config_json}");
 
-            Json_Helper = new JsonHelper(log_config_json);
-            var logger_config = Json_Helper.DeserializeJsonContent<ConfigurationFile>();
+            IJsonHelper helper = new JsonHelper(log_config_json);
+            var logger_config = helper.DeserializeJsonContent<ConfigurationFile>();
 
             if (logger_config is null)
                 throw new InvalidOperationException($"Failed to deserialize logger configuration from file: {log_config_json}");
@@ -183,24 +329,24 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            if (Json_Helper.UnwrapJsonValue(output_type) is null)
+            if (JsonHelper.UnwrapJsonValue(output_type) is null)
                 throw new ArgumentNullException(nameof(output_type), "Output type cannot be null.");
 
-            if (Json_Helper.TryUnwrapJsonValue<OutputType>(output_type, out var unwrapped_output_type))
+            if (JsonHelper.TryUnwrapJsonValue<OutputType>(output_type, out var unwrapped_output_type))
                 return unwrapped_output_type;
-            else if (Json_Helper.TryUnwrapJsonValue<string>(output_type, out var unwrapped_output_type_string))
+            else if (JsonHelper.TryUnwrapJsonValue<string>(output_type, out var unwrapped_output_type_string))
                 if (string.IsNullOrEmpty(unwrapped_output_type_string))
                     throw new ArgumentNullException(nameof(output_type), "Output type string cannot be null or empty.");
                 else
                     return (OutputType)Enum.Parse(typeof(OutputType), unwrapped_output_type_string, ignoreCase: true);
-            else if (Json_Helper.TryUnwrapJsonValue<int>(output_type, out var unwrapped_output_type_int))
+            else if (JsonHelper.TryUnwrapJsonValue<int>(output_type, out var unwrapped_output_type_int))
                 return (OutputType)unwrapped_output_type_int;
             else
                 throw new InvalidOperationException($"Unsupported output type format: {output_type}");
         }
         catch (Exception ex)
         {
-            throw new ArgumentException($"Failed to convert output type: {output_type}", ex);
+            throw new ArgumentException($"Failed to convert output type: [{output_type}]: {ex.Message}", ex);
         }
     }
 
@@ -208,24 +354,24 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            if (Json_Helper.UnwrapJsonValue(log_file_mode) is null)
+            if (JsonHelper.UnwrapJsonValue(log_file_mode) is null)
                 throw new ArgumentNullException(nameof(log_file_mode), "Log file mode cannot be null.");
 
-            if (Json_Helper.TryUnwrapJsonValue<LogFileMode>(log_file_mode, out var unwrapped_log_file_mode))
+            if (JsonHelper.TryUnwrapJsonValue<LogFileMode>(log_file_mode, out var unwrapped_log_file_mode))
                 return unwrapped_log_file_mode;
-            else if (Json_Helper.TryUnwrapJsonValue<string>(log_file_mode, out var unwrapped_log_file_mode_string))
+            else if (JsonHelper.TryUnwrapJsonValue<string>(log_file_mode, out var unwrapped_log_file_mode_string))
                 if (string.IsNullOrEmpty(unwrapped_log_file_mode_string))
                     throw new ArgumentNullException(nameof(log_file_mode), "Log file mode string cannot be null or empty.");
                 else
                     return (LogFileMode)Enum.Parse(typeof(LogFileMode), unwrapped_log_file_mode_string, ignoreCase: true);
-            else if (Json_Helper.TryUnwrapJsonValue<int>(log_file_mode, out var unwrapped_log_file_mode_int))
+            else if (JsonHelper.TryUnwrapJsonValue<int>(log_file_mode, out var unwrapped_log_file_mode_int))
                 return (LogFileMode)unwrapped_log_file_mode_int;
             else
                 throw new InvalidOperationException($"Unsupported log file mode format: {log_file_mode}");
         }
         catch (Exception ex)
         {
-            throw new ArgumentException($"Failed to convert log file mode: {log_file_mode}", ex);
+            throw new ArgumentException($"Failed to convert log file mode: [{log_file_mode}]: {ex.Message}", ex);
         }
     }
 
@@ -233,12 +379,12 @@ public class LoggerConfig : ILoggerConfig
     {
         try
         {
-            if (Json_Helper.UnwrapJsonValue(max_file_size) is null)
+            if (JsonHelper.UnwrapJsonValue(max_file_size) is null)
                 throw new ArgumentNullException(nameof(max_file_size), "Max file size cannot be null.");
 
-            if (Json_Helper.TryUnwrapJsonValue<int>(max_file_size, out var unwrapped_max_file_size_int))
+            if (JsonHelper.TryUnwrapJsonValue<int>(max_file_size, out var unwrapped_max_file_size_int))
                 return unwrapped_max_file_size_int;
-            else if (Json_Helper.TryUnwrapJsonValue<string>(max_file_size, out var unwrapped_max_file_size_string))
+            else if (JsonHelper.TryUnwrapJsonValue<string>(max_file_size, out var unwrapped_max_file_size_string))
             {
                 if (string.IsNullOrEmpty(unwrapped_max_file_size_string))
                     throw new ArgumentNullException(nameof(max_file_size), "Max file size string cannot be null or empty.");
@@ -307,7 +453,7 @@ public class LoggerConfig : ILoggerConfig
                     else
                         ns.MaxLogLevel = ns_max_log_level;
 
-                    _nameSpaces.Add(ns);
+                    NameSpaces.Add(ns);
                 }
                 catch (Exception ex)
                 {
@@ -320,129 +466,16 @@ public class LoggerConfig : ILoggerConfig
     #endregion Helper Methods
 
     #endregion Private Methods
-
-    #region Public Methods
-
-    /// <summary>
-    /// Loads the logger configuration from the specified path or the default configuration.
-    /// </summary>
-    /// <param name="logConfigPath">The path to the logger configuration file. If null, the default configuration will be used.</param>
-    /// <exception cref="ArgumentException">Thrown when the specified log configuration file cannot be loaded or parsed.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when the log configuration file contains unsupported or invalid settings.</exception>
-    public void LoadLoggerConfig(string? logConfigPath = null)
-    {
-        try
-        {
-            Config config = App.ConfigManager.GetConfig();
-            string log_config_json = logConfigPath ?? config.Logger.LogConfig ?? string.Empty;
-            ConfigurationFile logger_config = LoadConfigFromJson(log_config_json);
-            LoadOutputSettings(logger_config.Outputs);
-            LoadNameSpaceSettings(logger_config.NameSpaces);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"{LoggerFactoryConsts.COLOR_ERROR}Error loading logger configuration: {ex.Message}{LoggerFactoryConsts.COLOR_RESET}");
-        }
-    }
-
-    /// <summary>
-    /// Finds the minimum log level for the specified output and target namespace, considering both the output's configured minimum log level and any namespace-specific overrides.
-    /// </summary>
-    /// <param name="output_log_level">The output log level for which to determine the minimum log level.</param>
-    /// <param name="target_namespace">The target namespace for which to determine the minimum log level.</param>
-    /// <param name="ns">An optional namespace object to use for determining the minimum log level. If null, the namespace will be looked up based on the target namespace.</param>
-    /// <returns>The minimum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured minimum log level will be returned.</returns>
-    public LogLevel FindMinLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
-    {
-        ns ??= FindNameSpace(target_namespace);
-        if (ns != null) return ns.MinLogLevel;
-        else return output_log_level;
-    }
-
-    /// <summary>
-    /// Finds the maximum log level for the specified output log level and target namespace, considering both the output's configured maximum log level and any namespace-specific overrides.
-    /// </summary>
-    /// <param name="output_log_level">The output log level for which to determine the maximum log level.</param>
-    /// <param name="target_namespace">The target namespace for which to determine the maximum log level.</param>
-    /// <param name="ns">An optional namespace object to use for determining the maximum log level. If null, the namespace will be looked up based on the target namespace.</param>
-    /// <returns>The maximum log level for the specified output. If a namespace-specific override exists, it will be returned; otherwise, the output's configured maximum log level will be returned.</returns>
-    public LogLevel FindMaxLogLevel(LogLevel output_log_level, string target_namespace, NameSpace? ns = null)
-    {
-        ns ??= FindNameSpace(target_namespace);
-        if (ns != null) return ns.MaxLogLevel;
-        else return output_log_level;
-    }
-
-    /// <summary>
-    /// Finds the log settings for the namespace that matches the specified target namespace.
-    /// </summary>
-    /// <param name="target_namespace">The target namespace for which to find the corresponding namespace object.</param>
-    /// <returns>The NameSpace object that matches the specified target namespace, or null if no match is found.</returns>
-    public NameSpace? FindNameSpace(string target_namespace)
-    {
-        foreach (var nameSpace in _nameSpaces)
-            if (target_namespace.StartsWith(nameSpace.Name))
-                return nameSpace;
-
-        return null;
-    }
-
-    /// <summary>
-    /// Converts an object representing a log level into a LogLevel enum value.
-    /// </summary>
-    /// <param name="log_level">The object representing the log level to convert.</param>
-    /// <param name="log_level_out">The output parameter that will contain the converted LogLevel enum value if the conversion is successful.</param>
-    /// <returns>True if the conversion was successful; otherwise, false.</returns>
-    /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
-    public bool TryConvertObjectToLogLevel(object log_level, out LogLevel log_level_out)
-    {
-        try
-        {
-            if (Json_Helper.UnwrapJsonValue(log_level) is null)
-                throw new ArgumentNullException(nameof(log_level), "Log level cannot be null.");
-
-            if (Json_Helper.TryUnwrapJsonValue<LogLevel>(log_level, out var unwrapped_log_level))
-            {
-                log_level_out = unwrapped_log_level;
-                return true;
-            }
-            else if (Json_Helper.TryUnwrapJsonValue<string>(log_level, out var unwrapped_log_level_string))
-            {
-                if (string.IsNullOrEmpty(unwrapped_log_level_string))
-                    throw new ArgumentNullException(nameof(log_level), "Log level string cannot be null or empty.");
-                else
-                {
-                    log_level_out = (LogLevel)Enum.Parse(typeof(LogLevel), unwrapped_log_level_string, ignoreCase: true);
-                    return true;
-                }
-            }
-            else if (Json_Helper.TryUnwrapJsonValue<int>(log_level, out var unwrapped_log_level_int))
-            {
-                log_level_out = (LogLevel)unwrapped_log_level_int;
-                return true;
-            }
-            else
-                throw new InvalidOperationException($"Unsupported log level type: {log_level.GetType()}");
-        }
-        catch
-        {
-            Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to convert log level: {log_level}.{LoggerFactoryConsts.COLOR_RESET}");
-            log_level_out = default;
-            return false;
-        }
-    }
-
-    #endregion Public Methods
 }
 
-#endregion LoggerConfig Class
+#endregion LoggerConfiguration Class
 
-#region ILoggerConfig Interface
+#region ILoggerConfiguration Interface
 
 /// <summary>
-/// Defines the contract for logger configuration, including output settings and methods for determining log levels.
+/// Defines the contract for logger configurations, including output settings and methods for determining log levels.
 /// </summary>
-public interface ILoggerConfig
+public interface ILoggerConfiguration
 {
     /// <summary>
     /// Gets or sets the configuration for console output.
@@ -484,15 +517,6 @@ public interface ILoggerConfig
     /// <param name="target_namespace">The target namespace for which to find the corresponding namespace object.</param>
     /// <returns>The NameSpace object that matches the specified target namespace, or null if no match is found.</returns>
     NameSpace? FindNameSpace(string target_namespace);
-
-    /// <summary>
-    /// Converts an object representing a log level into a LogLevel enum value.
-    /// </summary>
-    /// <param name="log_level">The object representing the log level to convert.</param>
-    /// <param name="log_level_out">The resulting LogLevel enum value if the conversion is successful.</param>
-    /// <returns>True if the conversion was successful; otherwise, false.</returns>
-    /// <exception cref="ArgumentException">Thrown when the log level cannot be converted to a LogLevel enum value.</exception>
-    bool TryConvertObjectToLogLevel(object log_level, out LogLevel log_level_out);
 }
 
-#endregion ILoggerConfig Interface
+#endregion ILoggerConfiguration Interface
