@@ -12,7 +12,8 @@
     <PackageIcon>icon.png</PackageIcon>
     <Authors>Ryuji Hazama</Authors>
     <Product>Ryuji.App.Core</Product>
-    <Copyright>Copyright © 2026 Ryuji Hazama</Copyright>
+    <PackageId>Ryuji.App.Core</PackageId>
+    <Copyright>Copyright © 2027 Ryuji Hazama</Copyright>
     <Version>1.2.0-alpha.1</Version>
 
     <!-- Source control and repository settings -->
@@ -28,12 +29,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <PackageId>Ryuji.App.Core</PackageId>
   </PropertyGroup>
 
   <ItemGroup>

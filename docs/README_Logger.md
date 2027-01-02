@@ -9,6 +9,8 @@
     - [Log a Message](#log-a-message)
     - [Log with an Exception](#log-with-an-exception)
   - [Logger Configuration](#logger-configuration)
+    - [Programmatic Configuration](#programmatic-configuration)
+    - [File-based Configuration](#file-based-configuration)
 
 ## Log Levels
 
@@ -31,7 +33,7 @@ using System.Reflection;    // Optional, for getting the current method's declar
 &nbsp;&nbsp;&nbsp;&nbsp;then
 
 ```csharp
-ILogger logger = Logger.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.ToString() ?? typeof(Program).ToString());
+ILogger logger = Logger.GetLogger(MethodBase.GetCurrentMethod()?.DeclaringType?.ToString() ?? typeof(Program).ToString());
 
 logger.Info("Logger initialized successfully.");
 ```
@@ -108,7 +110,47 @@ catch (Exception ex)
 
 ## Logger Configuration
 
-&nbsp;&nbsp;&nbsp;&nbsp;If you want to use configuration file for logger, you also need to configure `App.json` for `App.Core` library.
+### Programmatic Configuration
+
+&nbsp;&nbsp;&nbsp;&nbsp;You can configure the logger programmatically by creating an instance of `LoggerConfiguration` and setting its properties.
+
+Example:
+
+```csharp
+// Configure the console output for the logger
+OutputConfig console_output = new OutputConfig()
+    {
+        Format = LoggerFactoryConsts.DEFAULT_CONSOLE_LOG_FORMAT,
+        MinLogLevel = LogLevel.INFO,
+        MaxLogLevel = LogLevel.FATAL
+    };
+
+// Configure the file output for the logger
+OutputConfig file_output = new OutputConfig()
+    {
+        IsConsole = false,
+        ColorHighlight = false,
+        Format = LoggerFactoryConsts.DEFAULT_FILE_LOG_FORMAT,
+        MinLogLevel = LogLevel.DEBUG,
+        MaxLogLevel = LogLevel.FATAL
+    };
+List<OutputConfig> file_outputs = new List<OutputConfig> { file_output };   // List of file outputs for the logger
+
+// Create the logger configuration instance
+ILoggerConfiguration logger_config = new LoggerConfiguration(console_output, file_outputs);
+
+// Create the logger instance using the configuration
+ILogger logger = new Logger(MethodBase.GetCurrentMethod()?.DeclaringType?.ToString() ?? typeof(Program).ToString(), logger_config);
+
+// Use the logger instance to log messages
+
+```
+
+&nbsp;&nbsp;&nbsp;&nbsp;If you neither configure the logger programmatically nor use a configuration file, the logger will output error messages on the console and will continue to use its default settings. In that case, file outputs will not be created.
+
+### File-based Configuration
+
+&nbsp;&nbsp;&nbsp;&nbsp;If you want to use configuration file for logger, you also need to configure `App.json` for `Ryuji.App.Core` library.
 
 Example `App.json` :
 
