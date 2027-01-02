@@ -426,6 +426,7 @@ public class LoggerConfig : ILoggerConfig
         }
         catch
         {
+            Console.WriteLine($"{LoggerFactoryConsts.COLOR_WARN}Failed to convert log level: {log_level}.{LoggerFactoryConsts.COLOR_RESET}");
             log_level_out = default;
             return false;
         }

@@ -10,6 +10,7 @@
     - [Selialize a DTO data as a JSON String](#selialize-a-dto-data-as-a-json-string)
     - [Save JSON Content to the File](#save-json-content-to-the-file)
     - [Unwrap JSON Object Value](#unwrap-json-object-value)
+    - [Try Unwrap JSON Object Value](#try-unwrap-json-object-value)
   - [Exceptions](#exceptions)
 
 ## Usage
@@ -245,9 +246,9 @@ public static class Program {
         age = (int)unwrapped_age;
       else if (unwrapped_age_type is Type t2 && t2 == typeof(string)){
         bool success = int.TryParse((string)unwrapped_age, out age);
-        if (!success) age = 0;
+        if (!success) age = -1;
       else
-        age = 0;
+        age = -1;
 
       // Now you can use the unwrapped age value as a native C# int.
     }
@@ -267,6 +268,53 @@ Dictionary<string, object?>? data = helper.DeserializeJsonContent<Dictionary<str
 ```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Now, you can access the individual properties of the JSON content through the dictionary.
+
+### Try Unwrap JSON Object Value
+
+&nbsp;&nbsp;&nbsp;&nbsp;The `TryUnwrapJsonValue<T>` method attempts to safely extract a value of type `T` from a JSON element. It returns a boolean indicating whether the unwrapping was successful, and outputs the resulting value if successful.
+
+```csharp
+bool TryUnwrapJsonValue<T>(
+  object? value,
+  out T? result
+)
+```
+
+|Parameter|Type|Default|Description|
+|---|---|---|---|
+|`value`|`object?`|None|The JSON element to be unwrapped.|
+|`result`|`out T?`|None|The resulting value if the unwrapping is successful.|
+
+- If the unwrapping is successful, the method returns `true` and the `result` parameter contains the unwrapped value.
+- If the unwrapping fails, the method returns `false` and the `result` parameter is set to the default value for type `T`.
+
+example:
+
+```csharp
+public class YourDataClass {
+  public string Name { get; set; } = string.Empty;
+  public object? Age { get; set; }  // This property is of type object? to demonstrate unwrapping JSON values.
+  public string City { get; set; } = string.Empty;
+}
+
+public static class Program {
+  public void Main(string[]? args) {
+    string json_content = "{\"Name\":\"Adam\",\"Age\":29,\"City\":\"Los Angels\"}";
+    IJsonHelper helper = new JsonHelper();
+    YourDataClass? data = helper.DeserializeJsonContent<YourDataClass>(json_content);
+    
+    if (data is not null) {
+
+      // Try to unwrap the Age property to a native C# type.
+      if (!helper.TryUnwrapJsonValue<int>(data.Age, out int age)) 
+        if (!helper.TryUnwrapJsonValue<string>(data.Age, out string age_str) && !int.TryParse(age_str, out age))
+          age = -1;
+
+      // Now you can use the unwrapped age value as a native C# int.
+    }
+  }
+}
+```
 
 ## Exceptions
 

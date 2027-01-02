@@ -161,14 +161,18 @@ public class JsonHelper : IJsonHelper
             result = UnwrapJsonValue<T>(value);
             return true;
         }
-        catch (UnmatchedElementTypeException)
-        {
-            result = default;
-            return false;
-        }
-        catch (Exception)
+        catch (UnknownElementTypeException)
         {
             throw;
+        }
+        catch
+        {
+#if DEBUG
+            throw;
+#else
+            result = default;
+            return false;
+#endif
         }
     }
 
